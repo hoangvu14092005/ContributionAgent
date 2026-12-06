@@ -42,3 +42,21 @@ async def test_history_limit_cannot_reverse_or_disable_the_requested_bound() -> 
     for limit in (-1, True, 1.5):
         with pytest.raises(ValueError):
             EventBus().history(limit=limit)
+
+
+async def test_subscription_added_during_delivery_starts_with_next_event() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.core.events import Event, EventBus, EventType
+
+    bus = EventBus()
+    later = AsyncMock()
+
+    async def subscribe_later(event: Event) -> None:
+        bus.subscribe_all(later)
+
+    bus.subscribe_all(subscribe_later)
+    await bus.emit(Event(type=EventType.PIPELINE_START))
+    later.assert_not_awaited()
+    await bus.emit(Event(type=EventType.PIPELINE_COMPLETE))
+    later.assert_awaited_once()
