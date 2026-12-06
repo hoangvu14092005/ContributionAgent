@@ -205,11 +205,11 @@ class SkillLoader:
         """Find a skill whose trigger matches (case-insensitive, with or without leading ``/``)."""
         if not trigger:
             return None
-        needle = trigger.lstrip("/").lower()
+        needle = trigger.strip().lstrip("/").casefold()
         for skill in self.list_all():
             if not skill.trigger:
                 continue
-            if skill.trigger.lstrip("/").lower() == needle:
+            if skill.trigger.strip().lstrip("/").casefold() == needle:
                 return skill
         return None
 

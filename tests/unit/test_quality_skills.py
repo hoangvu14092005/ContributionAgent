@@ -46,3 +46,14 @@ def test_nontext_metadata_key_is_not_a_discoverable_skill_field() -> None:
 
     with pytest.raises(SkillParseError):
         _parse_frontmatter("---\n1: value\n---\nbody")
+
+
+def test_explicit_trigger_whitespace_does_not_hide_the_requested_skill(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    folder = tmp_path / "workflows"
+    folder.mkdir()
+    (folder / "review.md").write_text('---\ntrigger: "/review"\n---\nbody', encoding="utf-8")
+    found = SkillLoader(tmp_path).find_by_trigger(" /REVIEW ")
+    assert found is not None
+    assert found.file_path.stem == "review"
