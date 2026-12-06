@@ -12,7 +12,7 @@ import re
 # followed by anything up to the closing tag. DOTALL so the body can span
 # multiple lines, IGNORECASE so variants like `` or `` also match.
 _THINK_FULL_RE = re.compile(
-    r"<\s*think(?=[\s>]).*?<\s*/\s*think\s*>",
+    r"<\s*think(?=[\s>])[^<>]*>.*?<\s*/\s*think\s*>",
     re.DOTALL | re.IGNORECASE,
 )
 
@@ -20,7 +20,7 @@ _THINK_FULL_RE = re.compile(
 # matching close in the same message. Some models (e.g. MiniMax-M3) sometimes
 # produce an unterminated opening that needs to be dropped.
 _THINK_OPEN_AT_START_RE = re.compile(
-    r"^\s*<\s*think(?=[\s>])[^>]*?>",
+    r"^\s*<\s*think(?=[\s>])[^<>]*?>",
     re.DOTALL | re.IGNORECASE,
 )
 

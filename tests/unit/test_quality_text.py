@@ -8,3 +8,10 @@ def test_reasoning_filter_does_not_delete_a_different_tag_name() -> None:
 
     text = "<think-output>payload</think>tail"
     assert strip_think_blocks(text) == text
+
+
+def test_malformed_open_tag_does_not_delete_the_response() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    text = "<think incomplete opening </think>payload"
+    assert strip_think_blocks(text) == text
