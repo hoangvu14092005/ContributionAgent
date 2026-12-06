@@ -35,3 +35,9 @@ def test_protected_metadata_cannot_be_hidden_by_case_or_leading_dot_slash() -> N
 
     assert is_protected_meta_path("./.GITHUB/CODEOWNERS")
     assert is_protected_meta_path(r".github\SECURITY.md")
+
+
+def test_backslash_parent_traversal_is_rejected() -> None:
+    from contribai.core.path_policy import is_invalid_repository_path
+
+    assert is_invalid_repository_path(r"src\..\outside.py")
