@@ -17,3 +17,13 @@ def test_frontmatter_only_skill_does_not_need_a_final_newline() -> None:
     metadata, body = _parse_frontmatter("---\nname: local\n---")
     assert metadata == {"name": "local"}
     assert body == ""
+
+
+def test_non_utf8_skill_does_not_prevent_loading_a_valid_neighbor(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    folder = tmp_path / "agents"
+    folder.mkdir()
+    (folder / "broken.md").write_bytes(b"\xff")
+    (folder / "valid.md").write_text("---\ndescription: Valid\n---\nbody", encoding="utf-8")
+    assert [s.name for s in SkillLoader(tmp_path).list_all()] == ["valid"]

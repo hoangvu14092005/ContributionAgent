@@ -245,7 +245,7 @@ class SkillLoader:
     def _parse_file(self, path: Path) -> Skill | None:
         try:
             text = path.read_text(encoding="utf-8")
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             logger.warning("Cannot read %s: %s", path, exc)
             return None
 
