@@ -62,3 +62,24 @@ async def test_tool_exception_returns_failure_without_fake_data() -> None:
     result = await registry.execute("broken")
     assert not result.success and result.data is None
     assert "offline" in result.error
+
+
+async def test_tool_cancellation_propagates_to_the_caller() -> None:
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    import pytest
+
+    from contribai.tools.protocol import ToolRegistry
+
+    registry = ToolRegistry()
+    registry.register(
+        SimpleNamespace(
+            name="cancel",
+            description="fixture",
+            execute=AsyncMock(side_effect=asyncio.CancelledError()),
+        )
+    )
+    with pytest.raises(asyncio.CancelledError):
+        await registry.execute("cancel")
