@@ -60,6 +60,8 @@ class AgentRegistry:
 
     def __init__(self, max_concurrent: int = 3):
         self._agents: dict[AgentRole, SubAgent] = {}
+        if type(max_concurrent) is not int or max_concurrent < 1:
+            raise ValueError("max_concurrent must be a positive integer")
         self._max_concurrent = max_concurrent
 
     def register(self, agent: SubAgent) -> None:
