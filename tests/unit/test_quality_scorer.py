@@ -85,3 +85,22 @@ def test_unrelated_file_does_not_resolve_the_reported_finding() -> None:
     contribution = _contribution()
     contribution.changes[0].path = "unrelated.py"
     assert not QualityScorer()._check_file_coherence(contribution).passed
+
+
+def test_broad_changes_receive_a_minimality_penalty() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.changes = [
+        contribution.changes[0].model_copy(
+            update={
+                "path": f"module{i}.py",
+                "original_content": "x = 1\n" * 100,
+                "new_content": "x = 1\n" * 99 + "x = 2\n",
+            }
+        )
+        for i in range(12)
+    ]
+    result = QualityScorer()._check_minimalism(contribution)
+    assert result.score < 1
+    assert "files" in result.reason
