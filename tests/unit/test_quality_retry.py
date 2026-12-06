@@ -145,3 +145,14 @@ def test_equivalent_keyword_order_has_one_cache_identity() -> None:
     cache = LRUCache()
     assert cache._make_key(prompt="a", system="b") == cache._make_key(system="b", prompt="a")
     assert cache._make_key(value=1) != cache._make_key(value="1")
+
+
+def test_update_at_capacity_retains_the_other_entry() -> None:
+    from contribai.core.retry import LRUCache
+
+    cache = LRUCache(max_size=2)
+    cache.put("a", 1)
+    cache.put("b", 2)
+    cache.put("a", 3)
+    assert cache.get("a") == 3
+    assert cache.get("b") == 2
