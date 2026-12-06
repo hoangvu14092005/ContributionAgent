@@ -120,3 +120,13 @@ def test_explicit_parse_outside_discovery_root_does_not_import_a_skill(tmp_path)
     outside = tmp_path / "outside.md"
     outside.write_text("---\nname: foreign\n---\nbody", encoding="utf-8")
     assert SkillLoader(tmp_path / "configured")._parse_file(outside) is None
+
+
+def test_bad_yaml_is_skipped_while_valid_workflows_survive(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    folder = tmp_path / "workflows"
+    folder.mkdir()
+    (folder / "bad.md").write_text("---\nname: [\n---\nbody", encoding="utf-8")
+    (folder / "good.md").write_text("---\nname: good\n---\nbody", encoding="utf-8")
+    assert [s.name for s in SkillLoader(tmp_path).list_all()] == ["good"]
