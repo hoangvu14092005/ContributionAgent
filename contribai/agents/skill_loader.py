@@ -93,7 +93,9 @@ def _parse_frontmatter(text: str) -> tuple[dict, str]:
         return {}, text
     fm_raw, body = match.group(1), match.group(2)
     try:
-        data = yaml.safe_load(fm_raw) or {}
+        data = yaml.safe_load(fm_raw)
+        if data is None:
+            data = {}
     except yaml.YAMLError as exc:
         raise SkillParseError(f"Invalid YAML frontmatter: {exc}") from exc
     if not isinstance(data, dict):

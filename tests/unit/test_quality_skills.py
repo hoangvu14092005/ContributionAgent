@@ -27,3 +27,13 @@ def test_non_utf8_skill_does_not_prevent_loading_a_valid_neighbor(tmp_path) -> N
     (folder / "broken.md").write_bytes(b"\xff")
     (folder / "valid.md").write_text("---\ndescription: Valid\n---\nbody", encoding="utf-8")
     assert [s.name for s in SkillLoader(tmp_path).list_all()] == ["valid"]
+
+
+def test_false_scalar_or_empty_sequence_is_not_a_metadata_mapping() -> None:
+    import pytest
+
+    from contribai.agents.skill_loader import SkillParseError, _parse_frontmatter
+
+    for value in ("false", "0", "[]"):
+        with pytest.raises(SkillParseError):
+            _parse_frontmatter(f"---\n{value}\n---\nbody")
