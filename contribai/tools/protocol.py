@@ -53,6 +53,8 @@ class ToolRegistry:
 
     def register(self, tool: Tool) -> None:
         """Register a tool."""
+        if not isinstance(tool.name, str) or not tool.name.strip():
+            raise ValueError("Tool name must be nonempty")
         self._tools[tool.name] = tool
         logger.info("Registered tool: %s — %s", tool.name, tool.description)
 
