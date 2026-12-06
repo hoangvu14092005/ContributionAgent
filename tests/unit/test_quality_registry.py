@@ -148,3 +148,16 @@ async def test_parallel_execution_never_exceeds_registry_capacity() -> None:
         [(AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER)) for _ in range(8)]
     )
     assert peak <= 2
+
+
+async def test_analyzer_missing_repository_does_not_call_the_analyzer() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.agents.registry import AgentContext, AgentRole, AnalyzerAgent
+
+    analyzer = AsyncMock()
+    result = await AnalyzerAgent().execute(
+        AgentContext(role=AgentRole.ANALYZER, data={"analyzer": analyzer})
+    )
+    assert "error" in result
+    analyzer.analyze.assert_not_awaited()
