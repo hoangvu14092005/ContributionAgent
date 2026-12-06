@@ -91,3 +91,16 @@ def test_invalid_skill_inputs_cannot_be_treated_as_required_parameters() -> None
     ):
         with pytest.raises(SkillParseError):
             _parse_inputs(fields)
+
+
+def test_structured_and_list_input_contracts_agree() -> None:
+    from contribai.agents.skill_loader import _parse_inputs
+
+    first = _parse_inputs(
+        {"path": {"type": "string", "required": False, "description": "Source path"}}
+    )
+    second = _parse_inputs(
+        [{"name": "path", "type": "string", "required": False, "description": "Source path"}]
+    )
+    assert first == second
+    assert first[0].required is False
