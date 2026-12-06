@@ -85,7 +85,7 @@ class ContextCompressor:
         Returns:
             Compressed text.
         """
-        limit_chars = (max_tokens or self._max_tokens) * CHARS_PER_TOKEN
+        limit_chars = (self._max_tokens if max_tokens is None else max_tokens) * CHARS_PER_TOKEN
         if len(text) <= limit_chars:
             return text
         return self._truncate_middle(text, limit_chars)
