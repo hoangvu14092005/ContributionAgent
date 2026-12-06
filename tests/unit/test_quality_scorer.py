@@ -68,3 +68,12 @@ def test_quality_threshold_rejects_nonfinite_or_out_of_range_values() -> None:
     for value in (float("nan"), float("inf"), -0.1, 1.1):
         with pytest.raises(ValueError):
             QualityScorer(min_score=value)
+
+
+def test_deleting_an_existing_file_is_not_an_empty_contribution() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.changes[0].is_deleted = True
+    contribution.changes[0].new_content = ""
+    assert QualityScorer()._check_has_changes(contribution).passed
