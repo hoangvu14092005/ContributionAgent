@@ -104,3 +104,11 @@ def test_structured_and_list_input_contracts_agree() -> None:
     )
     assert first == second
     assert first[0].required is False
+
+
+def test_unrelated_markdown_does_not_become_an_agent_skill(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "unrelated.md").write_text("body", encoding="utf-8")
+    assert SkillLoader(tmp_path).list_all() == []
