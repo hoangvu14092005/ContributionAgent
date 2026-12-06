@@ -163,6 +163,8 @@ class LRUCache:
         return None
 
     def put(self, key: str, value: Any):
+        if self._max_size == 0:
+            return
         if key in self._cache:
             self._cache.move_to_end(key)
         else:

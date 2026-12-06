@@ -118,3 +118,12 @@ async def test_nonretryable_exception_wins_when_both_rules_match() -> None:
     ):
         await fail()
     sleep.assert_not_awaited()
+
+
+def test_zero_capacity_cache_does_not_retain_or_evict_entries() -> None:
+    from contribai.core.retry import LRUCache
+
+    cache = LRUCache(max_size=0)
+    cache.put("key", "value")
+    assert cache.get("key") is None
+    assert cache.stats["size"] == 0
