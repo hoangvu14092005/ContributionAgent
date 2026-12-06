@@ -139,3 +139,14 @@ def test_yaml_code_example_is_body_not_frontmatter() -> None:
     metadata, body = _parse_frontmatter(text)
     assert metadata == {}
     assert body == text
+
+
+def test_parsed_input_contract_does_not_alias_the_raw_list() -> None:
+    from contribai.agents.skill_loader import _parse_inputs
+
+    raw = [{"name": "path", "required": False}]
+    parsed = _parse_inputs(raw)
+    raw[0]["required"] = True
+    raw.append({"name": "extra"})
+    assert len(parsed) == 1
+    assert parsed[0].required is False
