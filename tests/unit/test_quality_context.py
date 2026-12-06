@@ -61,3 +61,14 @@ def test_exact_budget_keeps_unicode_source_unchanged() -> None:
 
     text = "Việt" * 3
     assert ContextCompressor().compress_text(text, max_tokens=3) == text
+
+
+def test_python_skeleton_preserves_decorated_async_interface() -> None:
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    result = ContextCompressor().extract_signatures(
+        "@requires_auth\nasync def run():\n    await external()\n"
+    )
+    assert "@requires_auth" in result
+    assert "async def run():" in result
+    assert "await external()" not in result
