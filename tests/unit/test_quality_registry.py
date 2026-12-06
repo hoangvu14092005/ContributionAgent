@@ -121,3 +121,30 @@ async def test_parallel_failure_does_not_discard_healthy_agent_result() -> None:
     )
     assert result[0]["role"] == "analyzer"
     assert result[1] == {"ok": True}
+
+
+async def test_parallel_execution_never_exceeds_registry_capacity() -> None:
+    import asyncio
+    from types import SimpleNamespace
+
+    from contribai.agents.registry import AgentContext, AgentRegistry, AgentRole
+
+    active = 0
+    peak = 0
+
+    async def execute(ctx: AgentContext) -> dict:
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0)
+        active -= 1
+        return {}
+
+    registry = AgentRegistry(max_concurrent=2)
+    registry.register(
+        SimpleNamespace(role=AgentRole.ANALYZER, description="fixture", execute=execute)
+    )
+    await registry.execute_parallel(
+        [(AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER)) for _ in range(8)]
+    )
+    assert peak <= 2
