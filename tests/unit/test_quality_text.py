@@ -45,3 +45,9 @@ def test_multiline_reasoning_attributes_do_not_swallow_following_payload() -> No
 
     text = '<think\n mode="private">reason\n</think>\nactual payload'
     assert strip_think_blocks(text) == "actual payload"
+
+
+def test_multilingual_payload_is_not_reencoded_or_truncated() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    assert strip_think_blocks("<think>reason</think>\nViệt 日本語 😀") == "Việt 日本語 😀"
