@@ -186,7 +186,7 @@ class QualityScorer:
 
     def _check_description(self, c: Contribution) -> CheckResult:
         """PR description is meaningful."""
-        desc = c.description
+        desc = c.description.strip()
         if not desc:
             return CheckResult("description", False, 0.0, "Empty description")
         if len(desc) < 20:

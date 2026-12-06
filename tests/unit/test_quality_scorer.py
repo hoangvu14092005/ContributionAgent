@@ -34,3 +34,11 @@ def test_whitespace_commit_message_is_not_descriptive() -> None:
     contribution = _contribution()
     contribution.commit_message = " " * 100
     assert not QualityScorer()._check_commit_message(contribution).passed
+
+
+def test_whitespace_description_does_not_satisfy_review_context() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.description = " " * 100
+    assert not QualityScorer()._check_description(contribution).passed
