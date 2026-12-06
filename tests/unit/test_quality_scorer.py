@@ -77,3 +77,11 @@ def test_deleting_an_existing_file_is_not_an_empty_contribution() -> None:
     contribution.changes[0].is_deleted = True
     contribution.changes[0].new_content = ""
     assert QualityScorer()._check_has_changes(contribution).passed
+
+
+def test_unrelated_file_does_not_resolve_the_reported_finding() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.changes[0].path = "unrelated.py"
+    assert not QualityScorer()._check_file_coherence(contribution).passed
