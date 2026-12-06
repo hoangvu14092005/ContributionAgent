@@ -57,3 +57,12 @@ def test_explicit_trigger_whitespace_does_not_hide_the_requested_skill(tmp_path)
     found = SkillLoader(tmp_path).find_by_trigger(" /REVIEW ")
     assert found is not None
     assert found.file_path.stem == "review"
+
+
+def test_unicode_casefold_matches_german_skill_descriptions(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    folder = tmp_path / "knowledge"
+    folder.mkdir()
+    (folder / "road.md").write_text("---\ndescription: Straße\n---\nbody", encoding="utf-8")
+    assert len(SkillLoader(tmp_path).search("STRASSE")) == 1

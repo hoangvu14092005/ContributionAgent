@@ -222,7 +222,7 @@ class SkillLoader:
 
     def search(self, query: str) -> list[Skill]:
         """Keyword search across name, description, and trigger."""
-        q = query.lower().strip()
+        q = query.casefold().strip()
         if not q:
             return self.list_all()
         results: list[Skill] = []
@@ -234,7 +234,7 @@ class SkillLoader:
                     skill.trigger or "",
                     skill.body[:500],
                 ]
-            ).lower()
+            ).casefold()
             if q in haystack:
                 results.append(skill)
         return results
