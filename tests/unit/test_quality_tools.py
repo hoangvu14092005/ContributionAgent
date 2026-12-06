@@ -43,3 +43,22 @@ async def test_unknown_tool_does_not_fall_back_to_another_capability() -> None:
     result = await registry.execute("publish")
     assert not result.success
     registered.assert_not_awaited()
+
+
+async def test_tool_exception_returns_failure_without_fake_data() -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from contribai.tools.protocol import ToolRegistry
+
+    registry = ToolRegistry()
+    registry.register(
+        SimpleNamespace(
+            name="broken",
+            description="fixture",
+            execute=AsyncMock(side_effect=RuntimeError("offline")),
+        )
+    )
+    result = await registry.execute("broken")
+    assert not result.success and result.data is None
+    assert "offline" in result.error
