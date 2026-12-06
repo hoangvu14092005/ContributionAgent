@@ -105,6 +105,8 @@ class EventBus:
         self._subscribers: dict[EventType, list[EventHandler]] = defaultdict(list)
         self._global_subscribers: list[EventHandler] = []
         self._history: list[Event] = []
+        if type(max_history) is not int or max_history < 0:
+            raise ValueError("max_history must be a nonnegative integer")
         self._max_history = max_history
 
     def subscribe(self, event_type: EventType, handler: EventHandler) -> None:

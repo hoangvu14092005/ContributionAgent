@@ -22,3 +22,13 @@ async def test_zero_query_limit_does_not_return_all_history() -> None:
     bus = EventBus()
     await bus.emit(Event(type=EventType.PIPELINE_START))
     assert bus.history(limit=0) == []
+
+
+def test_history_capacity_rejects_invalid_slicing_values() -> None:
+    import pytest
+
+    from contribai.core.events import EventBus
+
+    for capacity in (-1, True, 1.5):
+        with pytest.raises(ValueError):
+            EventBus(max_history=capacity)
