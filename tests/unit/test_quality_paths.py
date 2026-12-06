@@ -54,3 +54,10 @@ def test_source_module_named_license_is_not_governance_metadata() -> None:
 
     assert not is_protected_meta_path("src/license.py")
     assert not is_protected_meta_path("src/CODEOWNERS.py")
+
+
+def test_absolute_paths_cannot_enter_the_repository_change_set() -> None:
+    from contribai.core.path_policy import is_invalid_repository_path
+
+    assert is_invalid_repository_path("/etc/source.py")
+    assert is_invalid_repository_path("\\server\\share\\source.py")
