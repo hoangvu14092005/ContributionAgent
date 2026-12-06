@@ -54,3 +54,10 @@ def test_file_compression_applies_global_budget_after_individual_caps() -> None:
     result = ContextCompressor(max_context_tokens=3).compress_files(files)
     assert sum(map(len, result.values())) <= 12
     assert result["a.py"] == files["a.py"]
+
+
+def test_exact_budget_keeps_unicode_source_unchanged() -> None:
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    text = "Việt" * 3
+    assert ContextCompressor().compress_text(text, max_tokens=3) == text
