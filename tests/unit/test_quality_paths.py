@@ -15,3 +15,10 @@ def test_control_characters_cannot_alias_another_repository_path() -> None:
 
     for path in ("a\nb.py", "\tfile.py", "file.py\x7f"):
         assert is_invalid_repository_path(path)
+
+
+def test_nontext_path_values_are_not_coerced_into_file_names() -> None:
+    from contribai.core.path_policy import is_invalid_repository_path
+
+    for path in (None, 42, False):
+        assert is_invalid_repository_path(path)
