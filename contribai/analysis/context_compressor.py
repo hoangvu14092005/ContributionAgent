@@ -147,7 +147,7 @@ class ContextCompressor:
             return text[:max_chars]
         omitted = len(text) - head_size - tail_size
         marker = f"\n\n... ({omitted} chars / ~{omitted // CHARS_PER_TOKEN} tokens omitted) ...\n\n"
-        return text[:head_size] + marker + text[-tail_size:]
+        return text[:head_size] + marker + (text[-tail_size:] if tail_size else "")
 
     @staticmethod
     def _extract_python_signatures(content: str) -> str:

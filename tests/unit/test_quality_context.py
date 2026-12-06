@@ -7,3 +7,10 @@ def test_zero_text_budget_does_not_reuse_the_default_budget() -> None:
     from contribai.analysis.context_compressor import ContextCompressor
 
     assert ContextCompressor().compress_text("sensitive context", max_tokens=0) == ""
+
+
+def test_zero_tail_allocation_never_restores_the_whole_document() -> None:
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    result = ContextCompressor._truncate_middle("x" * 1000, 150)
+    assert len(result) <= 150
