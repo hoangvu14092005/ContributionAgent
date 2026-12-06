@@ -94,3 +94,16 @@ async def test_github_tool_never_calls_direct_pr_creation() -> None:
     result = await GitHubTool(client).execute(action="create_pr", owner="owner", repo="repo")
     assert not result.success
     client.create_pull_request.assert_not_awaited()
+
+
+async def test_missing_github_content_is_not_a_successful_read() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.tools.protocol import GitHubTool
+
+    client = AsyncMock()
+    client.get_file_content.return_value = None
+    result = await GitHubTool(client).execute(
+        action="get_file", owner="o", repo="r", path="gone.py"
+    )
+    assert not result.success

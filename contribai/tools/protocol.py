@@ -109,6 +109,8 @@ class GitHubTool:
                 content = await self._client.get_file_content(
                     kwargs["owner"], kwargs["repo"], kwargs["path"]
                 )
+                if content is None:
+                    return ToolResult(success=False, error="File not found")
                 return ToolResult(success=True, data=content)
             elif action == "create_pr":
                 return ToolResult(
