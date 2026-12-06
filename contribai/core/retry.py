@@ -44,6 +44,9 @@ def async_retry(
         non_retryable_exceptions: Exception types that immediately raise.
     """
 
+    if type(max_retries) is not int or max_retries < 0:
+        raise ValueError("max_retries must be a nonnegative integer")
+
     def decorator(func: Callable):
         @functools.wraps(func)
         async def wrapper(*args, **kwargs):
