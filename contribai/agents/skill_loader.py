@@ -27,7 +27,7 @@ SKILL_SUBDIRS: tuple[str, ...] = ("agents", "workflows", "knowledge")
 
 # Markdown frontmatter delimiters.
 _FRONTMATTER_RE = re.compile(
-    r"^---\s*\n(.*?)\n---\s*\n(.*)$",
+    r"^---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|$)(.*)$",
     re.DOTALL,
 )
 
