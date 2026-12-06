@@ -83,6 +83,8 @@ class AgentRegistry:
         if not agent:
             raise ValueError(f"No agent registered for role: {role.value}")
 
+        if ctx.role != role:
+            raise ValueError("Agent context role does not match requested role")
         logger.info("Executing agent: %s for %s", role.value, ctx.repo_name)
         return await agent.execute(ctx)
 
