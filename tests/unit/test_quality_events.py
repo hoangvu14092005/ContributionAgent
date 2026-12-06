@@ -73,3 +73,17 @@ async def test_failing_subscriber_does_not_hide_event_from_next_subscriber() -> 
     bus.subscribe_all(healthy)
     await bus.emit(Event(type=EventType.PIPELINE_ERROR))
     healthy.assert_awaited_once()
+
+
+async def test_event_cancellation_is_not_logged_as_an_ordinary_failure() -> None:
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    import pytest
+
+    from contribai.core.events import Event, EventBus, EventType
+
+    bus = EventBus()
+    bus.subscribe_all(AsyncMock(side_effect=asyncio.CancelledError()))
+    with pytest.raises(asyncio.CancelledError):
+        await bus.emit(Event(type=EventType.PIPELINE_START))
