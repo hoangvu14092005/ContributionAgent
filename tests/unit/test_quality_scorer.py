@@ -111,3 +111,12 @@ def test_normalized_score_cannot_exceed_the_public_zero_to_one_scale() -> None:
 
     assert QualityReport(score=3, passed=True, checks={}).normalized_score == 1
     assert QualityReport(score=-2, passed=False, checks={}).normalized_score == 0
+
+
+def test_scoring_does_not_rewrite_the_contribution_under_review() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    before = contribution.model_dump()
+    QualityScorer().evaluate(contribution)
+    assert contribution.model_dump() == before
