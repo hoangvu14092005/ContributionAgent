@@ -49,3 +49,23 @@ def test_fractional_or_boolean_test_counts_are_not_execution_evidence() -> None:
     for count in (True, 1.5):
         with pytest.raises(ValueError):
             _report(tests_run=count)
+
+
+def test_changed_execution_output_invalidates_verification_identity() -> None:
+    from contribai.verification.models import VerificationEvidence
+
+    first = _report(
+        evidence=(
+            VerificationEvidence(
+                check="test", passed=True, status="VERIFIED", output="case A passed"
+            ),
+        )
+    )
+    second = _report(
+        evidence=(
+            VerificationEvidence(
+                check="test", passed=True, status="VERIFIED", output="case B passed"
+            ),
+        )
+    )
+    assert first.verification_id != second.verification_id
