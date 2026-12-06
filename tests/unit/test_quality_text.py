@@ -31,3 +31,10 @@ def test_ordinary_comparison_text_is_not_reasoning_markup() -> None:
 
     text = "if x < threshold and y > 0: return result"
     assert strip_think_blocks(text) == text
+
+
+def test_closing_tag_without_opening_tag_is_preserved() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    text = '{"literal":"</think>"}'
+    assert strip_think_blocks(text) == text
