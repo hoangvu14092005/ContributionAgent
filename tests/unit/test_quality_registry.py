@@ -93,3 +93,31 @@ async def test_parallel_results_follow_input_order() -> None:
         (AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER, data={"id": i})) for i in (1, 2)
     ]
     assert await registry.execute_parallel(tasks) == [{"id": 1}, {"id": 2}]
+
+
+async def test_parallel_failure_does_not_discard_healthy_agent_result() -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from contribai.agents.registry import AgentContext, AgentRegistry, AgentRole
+
+    registry = AgentRegistry()
+    registry.register(
+        SimpleNamespace(
+            role=AgentRole.ANALYZER,
+            description="fixture",
+            execute=AsyncMock(side_effect=RuntimeError("failed")),
+        )
+    )
+    registry.register(
+        SimpleNamespace(
+            role=AgentRole.GENERATOR,
+            description="fixture",
+            execute=AsyncMock(return_value={"ok": True}),
+        )
+    )
+    result = await registry.execute_parallel(
+        [(r, AgentContext(role=r)) for r in (AgentRole.ANALYZER, AgentRole.GENERATOR)]
+    )
+    assert result[0]["role"] == "analyzer"
+    assert result[1] == {"ok": True}
