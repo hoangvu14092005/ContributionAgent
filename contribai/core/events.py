@@ -132,7 +132,9 @@ class EventBus:
         """
         # Store in history
         self._history.append(event)
-        if len(self._history) > self._max_history:
+        if self._max_history == 0:
+            self._history.clear()
+        elif len(self._history) > self._max_history:
             self._history = self._history[-self._max_history :]
 
         # Notify specific subscribers
