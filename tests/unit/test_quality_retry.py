@@ -99,3 +99,22 @@ async def test_zero_retries_executes_once_without_sleeping() -> None:
         await fail()
     assert calls == 1
     sleep.assert_not_awaited()
+
+
+async def test_nonretryable_exception_wins_when_both_rules_match() -> None:
+    from unittest.mock import AsyncMock, patch
+
+    import pytest
+
+    from contribai.core.retry import async_retry
+
+    @async_retry(retryable_exceptions=(Exception,), non_retryable_exceptions=(ValueError,))
+    async def fail() -> None:
+        raise ValueError("fatal")
+
+    with (
+        patch("contribai.core.retry.asyncio.sleep", new_callable=AsyncMock) as sleep,
+        pytest.raises(ValueError),
+    ):
+        await fail()
+    sleep.assert_not_awaited()
