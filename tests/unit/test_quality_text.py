@@ -51,3 +51,10 @@ def test_multilingual_payload_is_not_reencoded_or_truncated() -> None:
     from contribai.core.text_utils import strip_think_blocks
 
     assert strip_think_blocks("<think>reason</think>\nViệt 日本語 😀") == "Việt 日本語 😀"
+
+
+def test_complete_reasoning_filter_can_be_applied_twice_safely() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    first = strip_think_blocks("<think>a</think>body<think>b</think>")
+    assert strip_think_blocks(first) == first == "body"
