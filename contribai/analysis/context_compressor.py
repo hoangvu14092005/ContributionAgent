@@ -270,6 +270,10 @@ class ContextCompressor:
                 elif current and stripped:
                     sections[current] += ("\n" if sections[current] else "") + stripped
 
+            if not any(sections.values()):
+                return ContextCompressor(max_context_tokens=max_summary_tokens).compress_text(
+                    context
+                )
             summary = ContextCompressor.SUMMARY_TEMPLATE.format(**sections)
             logger.info(
                 "LLM compression: %d → %d chars (%.0f%% reduction)",

@@ -88,3 +88,15 @@ async def test_structured_summary_keeps_continuation_evidence() -> None:
     result = await ContextCompressor.summarize_with_llm("source", llm, max_summary_tokens=1000)
     assert "second case remains blocked" in result
     assert len(result) <= 4000
+
+
+async def test_empty_model_summary_does_not_replace_context_with_empty_headings() -> None:
+    from unittest.mock import AsyncMock, MagicMock
+
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    llm = AsyncMock()
+    llm.set_task = MagicMock()
+    llm.complete.return_value = ""
+    result = await ContextCompressor.summarize_with_llm("Original evidence", llm)
+    assert result == "Original evidence"
