@@ -83,3 +83,14 @@ async def test_tool_cancellation_propagates_to_the_caller() -> None:
     )
     with pytest.raises(asyncio.CancelledError):
         await registry.execute("cancel")
+
+
+async def test_github_tool_never_calls_direct_pr_creation() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.tools.protocol import GitHubTool
+
+    client = AsyncMock()
+    result = await GitHubTool(client).execute(action="create_pr", owner="owner", repo="repo")
+    assert not result.success
+    client.create_pull_request.assert_not_awaited()
