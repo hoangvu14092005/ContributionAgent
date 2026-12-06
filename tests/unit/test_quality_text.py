@@ -38,3 +38,10 @@ def test_closing_tag_without_opening_tag_is_preserved() -> None:
 
     text = '{"literal":"</think>"}'
     assert strip_think_blocks(text) == text
+
+
+def test_multiline_reasoning_attributes_do_not_swallow_following_payload() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    text = '<think\n mode="private">reason\n</think>\nactual payload'
+    assert strip_think_blocks(text) == "actual payload"
