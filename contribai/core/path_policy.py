@@ -40,6 +40,8 @@ def is_invalid_repository_path(path: str) -> bool:
     normalized = normalize_repository_path(path)
     if not normalized or "\x00" in normalized or (len(normalized) > 1 and normalized[1] == ":"):
         return True
+    if ":" in normalized:
+        return True
     pure_path = PurePosixPath(normalized)
     return pure_path.is_absolute() or ".." in pure_path.parts
 

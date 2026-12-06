@@ -22,3 +22,9 @@ def test_nontext_path_values_are_not_coerced_into_file_names() -> None:
 
     for path in (None, 42, False):
         assert is_invalid_repository_path(path)
+
+
+def test_windows_alternate_stream_is_not_a_source_file() -> None:
+    from contribai.core.path_policy import is_invalid_repository_path
+
+    assert is_invalid_repository_path("src/app.py:payload")
