@@ -216,7 +216,7 @@ class SkillLoader:
     def find_by_name(self, name: str) -> Skill | None:
         """Find a skill by its file stem."""
         for skill in self.list_all():
-            if skill.file_path.stem == name:
+            if skill.file_path.stem == name or skill.name == name:
                 return skill
         return None
 

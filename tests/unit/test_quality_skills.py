@@ -66,3 +66,14 @@ def test_unicode_casefold_matches_german_skill_descriptions(tmp_path) -> None:
     folder.mkdir()
     (folder / "road.md").write_text("---\ndescription: Straße\n---\nbody", encoding="utf-8")
     assert len(SkillLoader(tmp_path).search("STRASSE")) == 1
+
+
+def test_declared_name_can_be_used_for_direct_skill_lookup(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    folder = tmp_path / "agents"
+    folder.mkdir()
+    (folder / "filename.md").write_text("---\nname: declared-name\n---\nbody", encoding="utf-8")
+    loader = SkillLoader(tmp_path)
+    assert loader.find_by_name("declared-name") == loader.find_by_name("filename")
+    assert loader.find_by_name("declared-name") is not None
