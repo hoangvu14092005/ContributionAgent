@@ -29,3 +29,23 @@ async def test_agent_does_not_run_with_a_different_roles_context() -> None:
     with pytest.raises(ValueError):
         await registry.execute(AgentRole.ANALYZER, AgentContext(role=AgentRole.GENERATOR))
     execute.assert_not_awaited()
+
+
+async def test_agent_execution_respects_context_deadline() -> None:
+    import asyncio
+    from types import SimpleNamespace
+
+    import pytest
+
+    from contribai.agents.registry import AgentContext, AgentRegistry, AgentRole
+
+    async def slow(ctx: AgentContext) -> dict:
+        await asyncio.sleep(1)
+        return {}
+
+    registry = AgentRegistry()
+    registry.register(SimpleNamespace(role=AgentRole.ANALYZER, description="fixture", execute=slow))
+    with pytest.raises(TimeoutError):
+        await registry.execute(
+            AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER, max_duration_sec=0.01)
+        )

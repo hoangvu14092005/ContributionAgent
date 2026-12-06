@@ -6,7 +6,9 @@ specific tools, and is orchestrated by a lead agent.
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import math
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Protocol
@@ -33,7 +35,7 @@ class AgentContext:
     owner: str = ""
     data: dict[str, Any] = field(default_factory=dict)
     tools: list[str] = field(default_factory=list)
-    max_duration_sec: int = 900  # 15min default like DeerFlow
+    max_duration_sec: float = 900  # 15min default like DeerFlow
     parent_context: dict[str, Any] | None = None
 
 
@@ -86,7 +88,10 @@ class AgentRegistry:
         if ctx.role != role:
             raise ValueError("Agent context role does not match requested role")
         logger.info("Executing agent: %s for %s", role.value, ctx.repo_name)
-        return await agent.execute(ctx)
+        duration = ctx.max_duration_sec
+        if type(duration) not in (int, float) or not math.isfinite(duration) or duration <= 0:
+            raise ValueError("Agent duration must be finite and positive")
+        return await asyncio.wait_for(agent.execute(ctx), timeout=duration)
 
     async def execute_parallel(
         self,
