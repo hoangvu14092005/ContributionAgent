@@ -58,3 +58,9 @@ def test_complete_reasoning_filter_can_be_applied_twice_safely() -> None:
 
     first = strip_think_blocks("<think>a</think>body<think>b</think>")
     assert strip_think_blocks(first) == first == "body"
+
+
+def test_whitespace_delimiters_still_leave_only_the_payload() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    assert strip_think_blocks("< think >reason< / think >payload") == "payload"
