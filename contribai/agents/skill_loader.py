@@ -87,6 +87,7 @@ def _parse_frontmatter(text: str) -> tuple[dict, str]:
     Returns empty dict + full text if no frontmatter is present.
     Raises :class:`SkillParseError` on malformed YAML.
     """
+    text = text.removeprefix("\ufeff")
     match = _FRONTMATTER_RE.match(text)
     if not match:
         return {}, text
