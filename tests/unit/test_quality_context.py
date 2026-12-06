@@ -72,3 +72,19 @@ def test_python_skeleton_preserves_decorated_async_interface() -> None:
     assert "@requires_auth" in result
     assert "async def run():" in result
     assert "await external()" not in result
+
+
+async def test_structured_summary_keeps_continuation_evidence() -> None:
+    from unittest.mock import AsyncMock, MagicMock
+
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    llm = AsyncMock()
+    llm.set_task = MagicMock()
+    llm.complete.return_value = (
+        "TASK_OVERVIEW: Review\nIMPORTANT_DISCOVERIES:\n"
+        "- validated first case\n- second case remains blocked"
+    )
+    result = await ContextCompressor.summarize_with_llm("source", llm, max_summary_tokens=1000)
+    assert "second case remains blocked" in result
+    assert len(result) <= 4000

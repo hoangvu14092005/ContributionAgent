@@ -254,16 +254,21 @@ class ContextCompressor:
                 "important_discoveries": "",
                 "context_to_preserve": "",
             }
+            current = None
+            labels = {
+                "TASK_OVERVIEW:": "task_overview",
+                "CURRENT_STATE:": "current_state",
+                "IMPORTANT_DISCOVERIES:": "important_discoveries",
+                "CONTEXT_TO_PRESERVE:": "context_to_preserve",
+            }
             for line in response.strip().splitlines():
-                line_lower = line.strip()
-                if line_lower.startswith("TASK_OVERVIEW:"):
-                    sections["task_overview"] = line_lower[14:].strip()
-                elif line_lower.startswith("CURRENT_STATE:"):
-                    sections["current_state"] = line_lower[14:].strip()
-                elif line_lower.startswith("IMPORTANT_DISCOVERIES:"):
-                    sections["important_discoveries"] = line_lower[22:].strip()
-                elif line_lower.startswith("CONTEXT_TO_PRESERVE:"):
-                    sections["context_to_preserve"] = line_lower[20:].strip()
+                stripped = line.strip()
+                label = next((key for key in labels if stripped.startswith(key)), None)
+                if label:
+                    current = labels[label]
+                    sections[current] = stripped[len(label) :].strip()
+                elif current and stripped:
+                    sections[current] += ("\n" if sections[current] else "") + stripped
 
             summary = ContextCompressor.SUMMARY_TEMPLATE.format(**sections)
             logger.info(
@@ -272,7 +277,7 @@ class ContextCompressor:
                 len(summary),
                 (1 - len(summary) / max(len(context), 1)) * 100,
             )
-            return summary
+            return ContextCompressor(max_context_tokens=max_summary_tokens).compress_text(summary)
 
         except Exception as e:
             logger.warning("LLM compression failed, falling back to truncation: %s", e)
