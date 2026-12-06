@@ -60,3 +60,16 @@ async def test_subscription_added_during_delivery_starts_with_next_event() -> No
     later.assert_not_awaited()
     await bus.emit(Event(type=EventType.PIPELINE_COMPLETE))
     later.assert_awaited_once()
+
+
+async def test_failing_subscriber_does_not_hide_event_from_next_subscriber() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.core.events import Event, EventBus, EventType
+
+    bus = EventBus()
+    healthy = AsyncMock()
+    bus.subscribe_all(AsyncMock(side_effect=RuntimeError("handler failed")))
+    bus.subscribe_all(healthy)
+    await bus.emit(Event(type=EventType.PIPELINE_ERROR))
+    healthy.assert_awaited_once()
