@@ -49,3 +49,26 @@ async def test_agent_execution_respects_context_deadline() -> None:
         await registry.execute(
             AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER, max_duration_sec=0.01)
         )
+
+
+async def test_parallel_agent_cancellation_is_not_a_success_payload() -> None:
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    import pytest
+
+    from contribai.agents.registry import AgentContext, AgentRegistry, AgentRole
+
+    registry = AgentRegistry()
+    registry.register(
+        SimpleNamespace(
+            role=AgentRole.ANALYZER,
+            description="fixture",
+            execute=AsyncMock(side_effect=asyncio.CancelledError()),
+        )
+    )
+    with pytest.raises(asyncio.CancelledError):
+        await registry.execute_parallel(
+            [(AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER))]
+        )

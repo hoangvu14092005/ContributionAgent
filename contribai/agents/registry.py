@@ -113,6 +113,8 @@ class AgentRegistry:
         )
 
         for i, result in enumerate(gathered):
+            if isinstance(result, asyncio.CancelledError):
+                raise result
             if isinstance(result, Exception):
                 role = tasks[i][0]
                 logger.error("Agent %s failed: %s", role.value, result)
