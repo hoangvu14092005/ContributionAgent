@@ -147,7 +147,7 @@ class LLMTool:
         try:
             prompt = kwargs.get("prompt", "")
             system = kwargs.get("system")
-            response = await self._provider.complete(prompt, system_prompt=system)
+            response = await self._provider.complete(prompt, system=system)
             return ToolResult(success=True, data=response)
         except Exception as e:
             return ToolResult(success=False, error=str(e))

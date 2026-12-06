@@ -120,3 +120,15 @@ async def test_empty_file_content_remains_a_successful_read() -> None:
         action="get_file", owner="o", repo="r", path="empty.py"
     )
     assert result.success and result.data == ""
+
+
+async def test_llm_tool_uses_the_real_provider_keyword_contract() -> None:
+    from contribai.tools.protocol import LLMTool
+
+    class Provider:
+        async def complete(self, prompt: str, *, system: str | None = None) -> str:
+            return f"{system}:{prompt}"
+
+    result = await LLMTool(Provider()).execute(prompt="request", system="instruction")
+    assert result.success
+    assert result.data == "instruction:request"
