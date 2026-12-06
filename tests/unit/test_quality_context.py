@@ -24,3 +24,16 @@ def test_long_omission_marker_stays_inside_the_exact_context_budget() -> None:
         assert len(ContextCompressor._truncate_middle(text, budget)) <= budget
     result = ContextCompressor._truncate_middle(text, 200)
     assert result.startswith("HEAD") and result.endswith("TAIL")
+
+
+def test_negative_context_budgets_fail_before_content_is_sliced() -> None:
+    import pytest
+
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    with pytest.raises(ValueError):
+        ContextCompressor(max_context_tokens=-1)
+    with pytest.raises(ValueError):
+        ContextCompressor().compress_files({"a.py": "body"}, max_per_file_tokens=-1)
+    with pytest.raises(ValueError):
+        ContextCompressor().compress_text("body", max_tokens=-1)

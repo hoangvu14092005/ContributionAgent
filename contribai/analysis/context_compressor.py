@@ -25,6 +25,8 @@ class ContextCompressor:
     """
 
     def __init__(self, max_context_tokens: int = 30_000):
+        if type(max_context_tokens) is not int or max_context_tokens < 0:
+            raise ValueError("Context budget must be a nonnegative integer")
         self._max_tokens = max_context_tokens
         self._max_chars = max_context_tokens * CHARS_PER_TOKEN
 
@@ -43,6 +45,8 @@ class ContextCompressor:
         Returns:
             Compressed mapping with same keys, shorter values.
         """
+        if type(max_per_file_tokens) is not int or max_per_file_tokens < 0:
+            raise ValueError("Per-file budget must be a nonnegative integer")
         max_per_file_chars = max_per_file_tokens * CHARS_PER_TOKEN
         total_budget = self._max_chars
         compressed: dict[str, str] = {}
@@ -85,6 +89,8 @@ class ContextCompressor:
         Returns:
             Compressed text.
         """
+        if max_tokens is not None and (type(max_tokens) is not int or max_tokens < 0):
+            raise ValueError("Text budget must be a nonnegative integer")
         limit_chars = (self._max_tokens if max_tokens is None else max_tokens) * CHARS_PER_TOKEN
         if len(text) <= limit_chars:
             return text
