@@ -76,7 +76,7 @@ def async_retry(
                     # Add jitter (±25%)
                     import random
 
-                    delay *= 0.75 + random.random() * 0.5
+                    delay = min(delay * (0.75 + random.random() * 0.5), max_delay)
 
                     logger.warning(
                         "Retry %d/%d for %s after %.1fs: %s",

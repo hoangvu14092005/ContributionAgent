@@ -25,3 +25,23 @@ def test_nonfinite_or_negative_retry_delays_are_rejected() -> None:
     ):
         with pytest.raises(ValueError):
             async_retry(**options)
+
+
+async def test_positive_jitter_never_exceeds_maximum_delay() -> None:
+    from unittest.mock import AsyncMock, patch
+
+    import pytest
+
+    from contribai.core.retry import async_retry
+
+    @async_retry(max_retries=1, base_delay=10, max_delay=10)
+    async def fail() -> None:
+        raise ValueError("temporary")
+
+    with (
+        patch("random.random", return_value=1),
+        patch("contribai.core.retry.asyncio.sleep", new_callable=AsyncMock) as sleep,
+        pytest.raises(ValueError),
+    ):
+        await fail()
+    assert sleep.await_args.args[0] <= 10
