@@ -130,3 +130,12 @@ def test_bad_yaml_is_skipped_while_valid_workflows_survive(tmp_path) -> None:
     (folder / "bad.md").write_text("---\nname: [\n---\nbody", encoding="utf-8")
     (folder / "good.md").write_text("---\nname: good\n---\nbody", encoding="utf-8")
     assert [s.name for s in SkillLoader(tmp_path).list_all()] == ["good"]
+
+
+def test_yaml_code_example_is_body_not_frontmatter() -> None:
+    from contribai.agents.skill_loader import _parse_frontmatter
+
+    text = "```yaml\ntrigger: /not-active\n```"
+    metadata, body = _parse_frontmatter(text)
+    assert metadata == {}
+    assert body == text
