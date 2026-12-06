@@ -62,6 +62,7 @@ def async_retry(
         @functools.wraps(func)
         async def wrapper(*args, **kwargs):
             last_exception = None
+            next_delay = base_delay
             for attempt in range(max_retries + 1):
                 try:
                     return await func(*args, **kwargs)
@@ -72,7 +73,10 @@ def async_retry(
                     if attempt >= max_retries:
                         break
 
-                    delay = min(base_delay * (backoff_factor**attempt), max_delay)
+                    delay = min(next_delay, max_delay)
+                    next_delay *= backoff_factor
+                    if backoff_factor >= 1:
+                        next_delay = min(next_delay, max_delay)
                     # Add jitter (±25%)
                     import random
 

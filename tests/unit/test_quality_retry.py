@@ -45,3 +45,33 @@ async def test_positive_jitter_never_exceeds_maximum_delay() -> None:
     ):
         await fail()
     assert sleep.await_args.args[0] <= 10
+
+
+async def test_large_backoff_factor_keeps_the_original_failure() -> None:
+    from unittest.mock import AsyncMock, patch
+
+    import pytest
+
+    from contribai.core.retry import async_retry
+
+    @async_retry(max_retries=3, base_delay=100, max_delay=10, backoff_factor=0.5)
+    async def decreasing() -> None:
+        raise ValueError("original failure")
+
+    with (
+        patch("random.random", return_value=0.5),
+        patch("contribai.core.retry.asyncio.sleep", new_callable=AsyncMock) as sleeps,
+        pytest.raises(ValueError, match="original failure"),
+    ):
+        await decreasing()
+    assert [call.args[0] for call in sleeps.await_args_list] == [10, 10, 10]
+
+    @async_retry(max_retries=3, base_delay=1, max_delay=2, backoff_factor=1e308)
+    async def fail() -> None:
+        raise ValueError("original failure")
+
+    with (
+        patch("contribai.core.retry.asyncio.sleep", new_callable=AsyncMock),
+        pytest.raises(ValueError, match="original failure"),
+    ):
+        await fail()
