@@ -47,3 +47,10 @@ def test_unicode_source_filename_remains_repository_relative() -> None:
     from contribai.core.path_policy import is_invalid_repository_path
 
     assert not is_invalid_repository_path("nguồn/kiểm_tra.py")
+
+
+def test_source_module_named_license_is_not_governance_metadata() -> None:
+    from contribai.core.path_policy import is_protected_meta_path
+
+    assert not is_protected_meta_path("src/license.py")
+    assert not is_protected_meta_path("src/CODEOWNERS.py")
