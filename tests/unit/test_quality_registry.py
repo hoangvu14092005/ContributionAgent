@@ -161,3 +161,16 @@ async def test_analyzer_missing_repository_does_not_call_the_analyzer() -> None:
     )
     assert "error" in result
     analyzer.analyze.assert_not_awaited()
+
+
+async def test_generator_counts_only_actual_contributions() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.agents.registry import AgentContext, AgentRole, GeneratorAgent
+
+    generator = AsyncMock()
+    generator.generate.side_effect = [None, "actual-change"]
+    result = await GeneratorAgent().execute(
+        AgentContext(role=AgentRole.GENERATOR, data={"generator": generator, "findings": [1, 2]})
+    )
+    assert result == {"contributions": ["actual-change"], "count": 1}
