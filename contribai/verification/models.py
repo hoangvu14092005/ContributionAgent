@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from enum import StrEnum
@@ -37,7 +38,7 @@ class VerificationEvidence:
     def __post_init__(self) -> None:
         if not self.check.strip():
             raise ValueError("verification evidence check is required")
-        if self.duration_sec < 0:
+        if not math.isfinite(self.duration_sec) or self.duration_sec < 0:
             raise ValueError("verification evidence duration must be non-negative")
         object.__setattr__(self, "output", _redact(self.output)[:8_000])
         object.__setattr__(self, "command", _redact(self.command)[:2_000])

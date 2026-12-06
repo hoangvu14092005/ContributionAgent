@@ -1,0 +1,35 @@
+"""Focused regression cases for existing ContribAI behavior."""
+
+from __future__ import annotations
+
+
+def _report(**changes):
+    from contribai.verification.models import VerificationReport, VerificationStatus
+
+    fields = dict(
+        status=VerificationStatus.PASSED,
+        baseline_passed=True,
+        syntax_passed=True,
+        tests_passed=True,
+        lint_passed=True,
+        typecheck_passed=True,
+        security_passed=True,
+        quality_score=1.0,
+        tests_run=1,
+        tests_failed=0,
+        evidence=(),
+    )
+    fields.update(changes)
+    return VerificationReport(**fields)
+
+
+def test_invalid_evidence_duration_cannot_enter_a_verification_receipt() -> None:
+    import pytest
+
+    from contribai.verification.models import VerificationEvidence
+
+    for duration in (float("nan"), float("inf"), -1):
+        with pytest.raises(ValueError):
+            VerificationEvidence(
+                check="test", passed=True, status="VERIFIED", duration_sec=duration
+            )
