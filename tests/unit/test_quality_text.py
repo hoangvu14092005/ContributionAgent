@@ -15,3 +15,12 @@ def test_malformed_open_tag_does_not_delete_the_response() -> None:
 
     text = "<think incomplete opening </think>payload"
     assert strip_think_blocks(text) == text
+
+
+def test_inline_reasoning_removal_preserves_json_payload_values() -> None:
+    import json
+
+    from contribai.core.text_utils import strip_think_blocks
+
+    text = '<think>reason</think>{"path":"a.py",<think>reason</think>"value":3}'
+    assert json.loads(strip_think_blocks(text)) == {"path": "a.py", "value": 3}
