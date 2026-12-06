@@ -41,3 +41,9 @@ def test_backslash_parent_traversal_is_rejected() -> None:
     from contribai.core.path_policy import is_invalid_repository_path
 
     assert is_invalid_repository_path(r"src\..\outside.py")
+
+
+def test_unicode_source_filename_remains_repository_relative() -> None:
+    from contribai.core.path_policy import is_invalid_repository_path
+
+    assert not is_invalid_repository_path("nguồn/kiểm_tra.py")
