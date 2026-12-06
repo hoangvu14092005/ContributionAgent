@@ -161,6 +161,8 @@ class EventBus:
         Returns:
             List of events, newest first.
         """
+        if type(limit) is not int or limit < 0:
+            raise ValueError("history limit must be a nonnegative integer")
         if limit == 0:
             return []
         events = self._history

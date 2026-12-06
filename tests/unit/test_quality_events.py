@@ -32,3 +32,13 @@ def test_history_capacity_rejects_invalid_slicing_values() -> None:
     for capacity in (-1, True, 1.5):
         with pytest.raises(ValueError):
             EventBus(max_history=capacity)
+
+
+async def test_history_limit_cannot_reverse_or_disable_the_requested_bound() -> None:
+    import pytest
+
+    from contribai.core.events import EventBus
+
+    for limit in (-1, True, 1.5):
+        with pytest.raises(ValueError):
+            EventBus().history(limit=limit)
