@@ -14,3 +14,13 @@ def test_zero_tail_allocation_never_restores_the_whole_document() -> None:
 
     result = ContextCompressor._truncate_middle("x" * 1000, 150)
     assert len(result) <= 150
+
+
+def test_long_omission_marker_stays_inside_the_exact_context_budget() -> None:
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    text = "HEAD" + "x" * 100000 + "TAIL"
+    for budget in (0, 1, 60, 100, 150, 200, 500):
+        assert len(ContextCompressor._truncate_middle(text, budget)) <= budget
+    result = ContextCompressor._truncate_middle(text, 200)
+    assert result.startswith("HEAD") and result.endswith("TAIL")
