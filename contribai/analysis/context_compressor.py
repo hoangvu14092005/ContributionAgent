@@ -109,7 +109,7 @@ class ContextCompressor:
         Returns:
             Skeleton of the source file.
         """
-        if language in ("python", "py"):
+        if language.casefold() in ("python", "py"):
             return self._extract_python_signatures(content)
         # Fallback: keep first 50 and last 20 lines
         lines = content.splitlines()

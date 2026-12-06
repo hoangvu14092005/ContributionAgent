@@ -37,3 +37,11 @@ def test_negative_context_budgets_fail_before_content_is_sliced() -> None:
         ContextCompressor().compress_files({"a.py": "body"}, max_per_file_tokens=-1)
     with pytest.raises(ValueError):
         ContextCompressor().compress_text("body", max_tokens=-1)
+
+
+def test_python_language_hint_case_does_not_leak_implementation_bodies() -> None:
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    result = ContextCompressor().extract_signatures("def f():\n    secret = 2\n", language="Python")
+    assert "def f():" in result
+    assert "secret" not in result
