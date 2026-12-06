@@ -109,3 +109,16 @@ def test_serialized_nested_event_payload_is_detached() -> None:
     encoded = event.to_dict()
     encoded["data"]["files"].append("b.py")
     assert event.data == {"files": ["a.py"]}
+
+
+def test_events_created_at_the_same_timestamp_have_distinct_ids() -> None:
+    from datetime import UTC, datetime
+    from unittest.mock import patch
+
+    from contribai.core.events import Event, EventType
+
+    with patch("contribai.core.events.datetime") as clock:
+        clock.now.return_value = datetime(2026, 12, 6, tzinfo=UTC)
+        first = Event(type=EventType.PR_CREATED)
+        second = Event(type=EventType.PR_CREATED)
+    assert first.event_id != second.event_id

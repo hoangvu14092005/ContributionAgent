@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ class Event:
     data: dict[str, Any] = field(default_factory=dict)
     source: str = ""
     timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
-    event_id: str = field(default_factory=lambda: datetime.now(UTC).strftime("%Y%m%d%H%M%S%f"))
+    event_id: str = field(default_factory=lambda: uuid4().hex)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize event to dict."""
