@@ -112,3 +112,11 @@ def test_unrelated_markdown_does_not_become_an_agent_skill(tmp_path) -> None:
     (tmp_path / "other").mkdir()
     (tmp_path / "other" / "unrelated.md").write_text("body", encoding="utf-8")
     assert SkillLoader(tmp_path).list_all() == []
+
+
+def test_explicit_parse_outside_discovery_root_does_not_import_a_skill(tmp_path) -> None:
+    from contribai.agents.skill_loader import SkillLoader
+
+    outside = tmp_path / "outside.md"
+    outside.write_text("---\nname: foreign\n---\nbody", encoding="utf-8")
+    assert SkillLoader(tmp_path / "configured")._parse_file(outside) is None
