@@ -170,7 +170,7 @@ class QualityScorer:
 
     def _check_commit_message(self, c: Contribution) -> CheckResult:
         """Commit message follows conventional format."""
-        msg = c.commit_message
+        msg = c.commit_message.strip()
         if not msg:
             return CheckResult("commit_message", False, 0.0, "Empty commit message")
 

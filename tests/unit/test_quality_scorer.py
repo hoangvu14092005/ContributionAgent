@@ -1,0 +1,36 @@
+"""Focused regression cases for existing ContribAI behavior."""
+
+from __future__ import annotations
+
+
+def _contribution():
+    from contribai.core.models import Contribution, ContributionType, FileChange, Finding, Severity
+
+    return Contribution(
+        finding=Finding(
+            type=ContributionType.CODE_QUALITY,
+            severity=Severity.MEDIUM,
+            title="Fix result",
+            description="Correct the observed return value",
+            file_path="a.py",
+        ),
+        contribution_type=ContributionType.CODE_QUALITY,
+        title="Fix result",
+        description="Correct the return value while preserving the public interface.",
+        changes=[
+            FileChange(
+                path="a.py",
+                original_content="def f():\n    return False\n",
+                new_content="def f():\n    return True\n",
+            )
+        ],
+        commit_message="fix: return the expected result",
+    )
+
+
+def test_whitespace_commit_message_is_not_descriptive() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.commit_message = " " * 100
+    assert not QualityScorer()._check_commit_message(contribution).passed
