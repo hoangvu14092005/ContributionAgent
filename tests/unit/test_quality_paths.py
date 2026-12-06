@@ -61,3 +61,11 @@ def test_absolute_paths_cannot_enter_the_repository_change_set() -> None:
 
     assert is_invalid_repository_path("/etc/source.py")
     assert is_invalid_repository_path("\\server\\share\\source.py")
+
+
+def test_all_declared_protected_paths_remain_protected() -> None:
+    from contribai.core.path_policy import PROTECTED_META_FILES, is_protected_meta_path
+
+    assert PROTECTED_META_FILES
+    for path in PROTECTED_META_FILES:
+        assert is_protected_meta_path(path)
