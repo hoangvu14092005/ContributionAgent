@@ -45,3 +45,12 @@ def test_python_language_hint_case_does_not_leak_implementation_bodies() -> None
     result = ContextCompressor().extract_signatures("def f():\n    secret = 2\n", language="Python")
     assert "def f():" in result
     assert "secret" not in result
+
+
+def test_file_compression_applies_global_budget_after_individual_caps() -> None:
+    from contribai.analysis.context_compressor import ContextCompressor
+
+    files = {"a.py": "a" * 8, "b.py": "b" * 8, "c.py": "c" * 8}
+    result = ContextCompressor(max_context_tokens=3).compress_files(files)
+    assert sum(map(len, result.values())) <= 12
+    assert result["a.py"] == files["a.py"]
