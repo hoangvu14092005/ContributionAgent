@@ -42,3 +42,11 @@ def test_whitespace_description_does_not_satisfy_review_context() -> None:
     contribution = _contribution()
     contribution.description = " " * 100
     assert not QualityScorer()._check_description(contribution).passed
+
+
+def test_identical_file_content_is_not_a_meaningful_change() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.changes[0].new_content = contribution.changes[0].original_content
+    assert not QualityScorer()._check_has_changes(contribution).passed

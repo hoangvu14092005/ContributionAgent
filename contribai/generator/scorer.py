@@ -84,7 +84,11 @@ class QualityScorer:
 
     def _check_has_changes(self, c: Contribution) -> CheckResult:
         """At least one meaningful file change."""
-        has = len(c.changes) > 0 and any(len(ch.new_content.strip()) > 0 for ch in c.changes)
+        has = any(
+            (ch.is_deleted and ch.original_content is not None)
+            or (ch.original_content != ch.new_content and bool(ch.new_content.strip()))
+            for ch in c.changes
+        )
         return CheckResult(
             name="has_changes",
             passed=has,
