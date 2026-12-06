@@ -146,6 +146,8 @@ class LRUCache:
 
     def __init__(self, max_size: int = 100):
         self._cache: OrderedDict[str, Any] = OrderedDict()
+        if type(max_size) is not int or max_size < 0:
+            raise ValueError("max_size must be a nonnegative integer")
         self._max_size = max_size
         self._hits = 0
         self._misses = 0

@@ -127,3 +127,13 @@ def test_zero_capacity_cache_does_not_retain_or_evict_entries() -> None:
     cache.put("key", "value")
     assert cache.get("key") is None
     assert cache.stats["size"] == 0
+
+
+def test_cache_capacity_is_a_nonnegative_integer() -> None:
+    import pytest
+
+    from contribai.core.retry import LRUCache
+
+    for size in (-1, True, 1.5):
+        with pytest.raises(ValueError):
+            LRUCache(max_size=size)
