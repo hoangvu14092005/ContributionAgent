@@ -87,3 +87,16 @@ async def test_event_cancellation_is_not_logged_as_an_ordinary_failure() -> None
     bus.subscribe_all(AsyncMock(side_effect=asyncio.CancelledError()))
     with pytest.raises(asyncio.CancelledError):
         await bus.emit(Event(type=EventType.PIPELINE_START))
+
+
+async def test_filtered_history_keeps_the_latest_matching_event() -> None:
+    from contribai.core.events import Event, EventBus, EventType
+
+    bus = EventBus()
+    for kind, number in [
+        (EventType.PR_CREATED, 1),
+        (EventType.PR_MERGED, 2),
+        (EventType.PR_CREATED, 3),
+    ]:
+        await bus.emit(Event(type=kind, data={"number": number}))
+    assert [e.data["number"] for e in bus.history(EventType.PR_CREATED, limit=1)] == [3]
