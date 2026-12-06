@@ -104,3 +104,10 @@ def test_broad_changes_receive_a_minimality_penalty() -> None:
     result = QualityScorer()._check_minimalism(contribution)
     assert result.score < 1
     assert "files" in result.reason
+
+
+def test_normalized_score_cannot_exceed_the_public_zero_to_one_scale() -> None:
+    from contribai.generator.scorer import QualityReport
+
+    assert QualityReport(score=3, passed=True, checks={}).normalized_score == 1
+    assert QualityReport(score=-2, passed=False, checks={}).normalized_score == 0
