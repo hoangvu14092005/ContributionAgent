@@ -29,3 +29,17 @@ async def test_tool_returning_none_cannot_be_reported_as_success() -> None:
     result = await registry.execute("bad")
     assert isinstance(result, ToolResult)
     assert not result.success
+
+
+async def test_unknown_tool_does_not_fall_back_to_another_capability() -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from contribai.tools.protocol import ToolRegistry
+
+    registered = AsyncMock()
+    registry = ToolRegistry()
+    registry.register(SimpleNamespace(name="read", description="fixture", execute=registered))
+    result = await registry.execute("publish")
+    assert not result.success
+    registered.assert_not_awaited()
