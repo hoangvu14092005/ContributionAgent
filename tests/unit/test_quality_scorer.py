@@ -58,3 +58,13 @@ def test_noop_cannot_pass_the_overall_quality_gate() -> None:
     contribution = _contribution()
     contribution.changes[0].new_content = contribution.changes[0].original_content
     assert not QualityScorer().evaluate(contribution).passed
+
+
+def test_quality_threshold_rejects_nonfinite_or_out_of_range_values() -> None:
+    import pytest
+
+    from contribai.generator.scorer import QualityScorer
+
+    for value in (float("nan"), float("inf"), -0.1, 1.1):
+        with pytest.raises(ValueError):
+            QualityScorer(min_score=value)

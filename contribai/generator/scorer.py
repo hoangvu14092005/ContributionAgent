@@ -53,6 +53,8 @@ class QualityScorer:
     """
 
     def __init__(self, min_score: float = 0.6):
+        if not 0 <= min_score <= 1:
+            raise ValueError("min_score must be between zero and one")
         self._min_score = min_score
 
     def evaluate(self, contribution: Contribution) -> QualityReport:
