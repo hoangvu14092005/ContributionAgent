@@ -11,6 +11,7 @@ import functools
 import hashlib
 import json
 import logging
+import math
 from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any
@@ -46,6 +47,16 @@ def async_retry(
 
     if type(max_retries) is not int or max_retries < 0:
         raise ValueError("max_retries must be a nonnegative integer")
+
+    for name, value in (
+        ("base_delay", base_delay),
+        ("max_delay", max_delay),
+        ("backoff_factor", backoff_factor),
+    ):
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be finite and nonnegative")
+    if backoff_factor == 0:
+        raise ValueError("backoff_factor must be positive")
 
     def decorator(func: Callable):
         @functools.wraps(func)
