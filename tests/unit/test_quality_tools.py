@@ -132,3 +132,14 @@ async def test_llm_tool_uses_the_real_provider_keyword_contract() -> None:
     result = await LLMTool(Provider()).execute(prompt="request", system="instruction")
     assert result.success
     assert result.data == "instruction:request"
+
+
+def test_tool_registration_does_not_leak_to_another_registry() -> None:
+    from types import SimpleNamespace
+
+    from contribai.tools.protocol import ToolRegistry
+
+    first, second = ToolRegistry(), ToolRegistry()
+    first.register(SimpleNamespace(name="read", description="fixture"))
+    assert first.has("read")
+    assert not second.has("read")
