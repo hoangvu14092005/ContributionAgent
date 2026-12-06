@@ -76,7 +76,10 @@ class ToolRegistry:
         if not tool:
             return ToolResult(success=False, error=f"Tool not found: {name}")
         try:
-            return await tool.execute(**kwargs)
+            result = await tool.execute(**kwargs)
+            if not isinstance(result, ToolResult):
+                return ToolResult(success=False, error="Tool returned an invalid result")
+            return result
         except Exception as e:
             logger.error("Tool %s failed: %s", name, e)
             return ToolResult(success=False, error=str(e))
