@@ -75,3 +75,27 @@ async def test_large_backoff_factor_keeps_the_original_failure() -> None:
         pytest.raises(ValueError, match="original failure"),
     ):
         await fail()
+
+
+async def test_zero_retries_executes_once_without_sleeping() -> None:
+    from unittest.mock import AsyncMock, patch
+
+    import pytest
+
+    from contribai.core.retry import async_retry
+
+    calls = 0
+
+    @async_retry(max_retries=0)
+    async def fail() -> None:
+        nonlocal calls
+        calls += 1
+        raise ValueError("terminal")
+
+    with (
+        patch("contribai.core.retry.asyncio.sleep", new_callable=AsyncMock) as sleep,
+        pytest.raises(ValueError),
+    ):
+        await fail()
+    assert calls == 1
+    sleep.assert_not_awaited()
