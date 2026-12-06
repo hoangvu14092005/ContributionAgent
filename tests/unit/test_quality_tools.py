@@ -107,3 +107,16 @@ async def test_missing_github_content_is_not_a_successful_read() -> None:
         action="get_file", owner="o", repo="r", path="gone.py"
     )
     assert not result.success
+
+
+async def test_empty_file_content_remains_a_successful_read() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.tools.protocol import GitHubTool
+
+    client = AsyncMock()
+    client.get_file_content.return_value = ""
+    result = await GitHubTool(client).execute(
+        action="get_file", owner="o", repo="r", path="empty.py"
+    )
+    assert result.success and result.data == ""
