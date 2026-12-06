@@ -24,3 +24,10 @@ def test_inline_reasoning_removal_preserves_json_payload_values() -> None:
 
     text = '<think>reason</think>{"path":"a.py",<think>reason</think>"value":3}'
     assert json.loads(strip_think_blocks(text)) == {"path": "a.py", "value": 3}
+
+
+def test_ordinary_comparison_text_is_not_reasoning_markup() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    text = "if x < threshold and y > 0: return result"
+    assert strip_think_blocks(text) == text
