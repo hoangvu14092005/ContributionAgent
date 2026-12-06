@@ -100,6 +100,8 @@ def _parse_frontmatter(text: str) -> tuple[dict, str]:
         raise SkillParseError(f"Invalid YAML frontmatter: {exc}") from exc
     if not isinstance(data, dict):
         raise SkillParseError(f"Frontmatter must be a mapping, got {type(data).__name__}")
+    if any(not isinstance(key, str) for key in data):
+        raise SkillParseError("Frontmatter keys must be strings")
     return data, body
 
 

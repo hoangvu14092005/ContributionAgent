@@ -37,3 +37,12 @@ def test_false_scalar_or_empty_sequence_is_not_a_metadata_mapping() -> None:
     for value in ("false", "0", "[]"):
         with pytest.raises(SkillParseError):
             _parse_frontmatter(f"---\n{value}\n---\nbody")
+
+
+def test_nontext_metadata_key_is_not_a_discoverable_skill_field() -> None:
+    import pytest
+
+    from contribai.agents.skill_loader import SkillParseError, _parse_frontmatter
+
+    with pytest.raises(SkillParseError):
+        _parse_frontmatter("---\n1: value\n---\nbody")
