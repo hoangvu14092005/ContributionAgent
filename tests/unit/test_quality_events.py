@@ -14,3 +14,11 @@ async def test_zero_history_still_delivers_events() -> None:
     await bus.emit(Event(type=EventType.PIPELINE_START))
     assert bus.history() == []
     handler.assert_awaited_once()
+
+
+async def test_zero_query_limit_does_not_return_all_history() -> None:
+    from contribai.core.events import Event, EventBus, EventType
+
+    bus = EventBus()
+    await bus.emit(Event(type=EventType.PIPELINE_START))
+    assert bus.history(limit=0) == []

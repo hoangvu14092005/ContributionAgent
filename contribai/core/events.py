@@ -159,6 +159,8 @@ class EventBus:
         Returns:
             List of events, newest first.
         """
+        if limit == 0:
+            return []
         events = self._history
         if event_type is not None:
             events = [e for e in events if e.type == event_type]
