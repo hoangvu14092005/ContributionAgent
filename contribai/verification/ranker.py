@@ -43,6 +43,8 @@ class CandidateRanker:
             report = reports.get(candidate.patch_sha256)
             if report is None:
                 continue
+            if report.candidate_hash and report.candidate_hash != candidate.patch_sha256:
+                raise ValueError("Verification report belongs to another candidate")
             score = self._score(candidate, report)
             ranked.append(RankedCandidate(candidate, report, score))
         ranked.sort(

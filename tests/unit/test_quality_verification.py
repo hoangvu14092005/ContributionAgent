@@ -69,3 +69,19 @@ def test_changed_execution_output_invalidates_verification_identity() -> None:
         )
     )
     assert first.verification_id != second.verification_id
+
+
+def test_candidate_cannot_receive_another_patchs_verification_report() -> None:
+    import pytest
+
+    from contribai.engines.candidates import CandidateSet, PatchCandidate
+    from contribai.verification.ranker import CandidateRanker
+
+    candidate = PatchCandidate(
+        attempt_id="attempt", base_sha="base", patch="patch bytes", changed_files=("a.py",)
+    )
+    report = _report(candidate_hash="f" * 64)
+    with pytest.raises(ValueError):
+        CandidateRanker().rank(
+            CandidateSet.from_candidates([candidate]), {candidate.patch_sha256: report}
+        )
