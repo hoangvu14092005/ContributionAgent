@@ -50,3 +50,11 @@ def test_identical_file_content_is_not_a_meaningful_change() -> None:
     contribution = _contribution()
     contribution.changes[0].new_content = contribution.changes[0].original_content
     assert not QualityScorer()._check_has_changes(contribution).passed
+
+
+def test_noop_cannot_pass_the_overall_quality_gate() -> None:
+    from contribai.generator.scorer import QualityScorer
+
+    contribution = _contribution()
+    contribution.changes[0].new_content = contribution.changes[0].original_content
+    assert not QualityScorer().evaluate(contribution).passed

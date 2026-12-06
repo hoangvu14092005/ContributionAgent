@@ -76,7 +76,7 @@ class QualityScorer:
         checks["file_coherence"] = self._check_file_coherence(contribution)
 
         total_score = sum(c.score for c in checks.values()) / len(checks)
-        passed = total_score >= self._min_score
+        passed = checks["has_changes"].passed and total_score >= self._min_score
 
         report = QualityReport(score=total_score, passed=passed, checks=checks)
         logger.info("Quality check: %s", report.summary)
