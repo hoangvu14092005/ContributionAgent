@@ -72,3 +72,24 @@ async def test_parallel_agent_cancellation_is_not_a_success_payload() -> None:
         await registry.execute_parallel(
             [(AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER))]
         )
+
+
+async def test_parallel_results_follow_input_order() -> None:
+    import asyncio
+    from types import SimpleNamespace
+
+    from contribai.agents.registry import AgentContext, AgentRegistry, AgentRole
+
+    async def execute(ctx: AgentContext) -> dict:
+        if ctx.data["id"] == 1:
+            await asyncio.sleep(0.01)
+        return {"id": ctx.data["id"]}
+
+    registry = AgentRegistry()
+    registry.register(
+        SimpleNamespace(role=AgentRole.ANALYZER, description="fixture", execute=execute)
+    )
+    tasks = [
+        (AgentRole.ANALYZER, AgentContext(role=AgentRole.ANALYZER, data={"id": i})) for i in (1, 2)
+    ]
+    assert await registry.execute_parallel(tasks) == [{"id": 1}, {"id": 2}]
