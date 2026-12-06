@@ -174,3 +174,20 @@ async def test_generator_counts_only_actual_contributions() -> None:
         AgentContext(role=AgentRole.GENERATOR, data={"generator": generator, "findings": [1, 2]})
     )
     assert result == {"contributions": ["actual-change"], "count": 1}
+
+
+async def test_issue_solver_does_not_process_beyond_the_requested_limit() -> None:
+    from unittest.mock import AsyncMock
+
+    from contribai.agents.registry import AgentContext, AgentRole, IssueSolverAgent
+
+    solver = AsyncMock()
+    solver.solve_issue.return_value = "change"
+    result = await IssueSolverAgent().execute(
+        AgentContext(
+            role=AgentRole.ISSUE_SOLVER,
+            data={"solver": solver, "issues": [1, 2, 3], "max_issues": 2},
+        )
+    )
+    assert result["solved"] == 2
+    assert solver.solve_issue.await_count == 2
