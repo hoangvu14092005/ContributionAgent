@@ -100,3 +100,12 @@ async def test_filtered_history_keeps_the_latest_matching_event() -> None:
     ]:
         await bus.emit(Event(type=kind, data={"number": number}))
     assert [e.data["number"] for e in bus.history(EventType.PR_CREATED, limit=1)] == [3]
+
+
+def test_serialized_nested_event_payload_is_detached() -> None:
+    from contribai.core.events import Event, EventType
+
+    event = Event(type=EventType.PR_CREATED, data={"files": ["a.py"]})
+    encoded = event.to_dict()
+    encoded["data"]["files"].append("b.py")
+    assert event.data == {"files": ["a.py"]}
