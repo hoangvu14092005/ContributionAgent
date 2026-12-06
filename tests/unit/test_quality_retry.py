@@ -137,3 +137,11 @@ def test_cache_capacity_is_a_nonnegative_integer() -> None:
     for size in (-1, True, 1.5):
         with pytest.raises(ValueError):
             LRUCache(max_size=size)
+
+
+def test_equivalent_keyword_order_has_one_cache_identity() -> None:
+    from contribai.core.retry import LRUCache
+
+    cache = LRUCache()
+    assert cache._make_key(prompt="a", system="b") == cache._make_key(system="b", prompt="a")
+    assert cache._make_key(value=1) != cache._make_key(value="1")

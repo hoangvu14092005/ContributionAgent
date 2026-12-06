@@ -153,7 +153,7 @@ class LRUCache:
         self._misses = 0
 
     def _make_key(self, *args, **kwargs) -> str:
-        raw = json.dumps({"args": str(args), "kwargs": str(kwargs)}, sort_keys=True)
+        raw = json.dumps({"args": args, "kwargs": kwargs}, sort_keys=True, default=str)
         return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
     def get(self, key: str) -> Any | None:
