@@ -64,3 +64,9 @@ def test_whitespace_delimiters_still_leave_only_the_payload() -> None:
     from contribai.core.text_utils import strip_think_blocks
 
     assert strip_think_blocks("< think >reason< / think >payload") == "payload"
+
+
+def test_empty_reasoning_block_does_not_consume_adjacent_output() -> None:
+    from contribai.core.text_utils import strip_think_blocks
+
+    assert strip_think_blocks("A<think></think>B") == "AB"
