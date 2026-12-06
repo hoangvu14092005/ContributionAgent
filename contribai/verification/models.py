@@ -90,7 +90,13 @@ class VerificationReport:
             raise ValueError("regression_safety_score must be between 0 and 1")
         if not 0.0 <= self.minimality_score <= 1.0:
             raise ValueError("minimality_score must be between 0 and 1")
-        if self.tests_run < 0 or self.tests_failed < 0 or self.tests_failed > self.tests_run:
+        if (
+            type(self.tests_run) is not int
+            or type(self.tests_failed) is not int
+            or self.tests_run < 0
+            or self.tests_failed < 0
+            or self.tests_failed > self.tests_run
+        ):
             raise ValueError("invalid test counters")
         if not math.isfinite(self.cost_usd) or self.cost_usd < 0:
             raise ValueError("cost_usd must be non-negative")

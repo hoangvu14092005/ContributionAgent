@@ -41,3 +41,11 @@ def test_nonfinite_cost_cannot_influence_candidate_ranking() -> None:
     for cost in (float("nan"), float("inf"), -1):
         with pytest.raises(ValueError):
             _report(cost_usd=cost)
+
+
+def test_fractional_or_boolean_test_counts_are_not_execution_evidence() -> None:
+    import pytest
+
+    for count in (True, 1.5):
+        with pytest.raises(ValueError):
+            _report(tests_run=count)
