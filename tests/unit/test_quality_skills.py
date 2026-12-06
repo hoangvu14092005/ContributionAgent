@@ -77,3 +77,17 @@ def test_declared_name_can_be_used_for_direct_skill_lookup(tmp_path) -> None:
     loader = SkillLoader(tmp_path)
     assert loader.find_by_name("declared-name") == loader.find_by_name("filename")
     assert loader.find_by_name("declared-name") is not None
+
+
+def test_invalid_skill_inputs_cannot_be_treated_as_required_parameters() -> None:
+    import pytest
+
+    from contribai.agents.skill_loader import SkillParseError, _parse_inputs
+
+    for fields in (
+        [{"name": ""}],
+        [{"name": "x", "required": "false"}],
+        [{"name": "x"}, {"name": "x"}],
+    ):
+        with pytest.raises(SkillParseError):
+            _parse_inputs(fields)

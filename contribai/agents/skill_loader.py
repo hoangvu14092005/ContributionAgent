@@ -124,6 +124,19 @@ def _category_from_path(path: Path, agents_dir: Path) -> str | None:
     return None
 
 
+def _validated_inputs(items: list[SkillInput]) -> tuple[SkillInput, ...]:
+    seen: set[str] = set()
+    for item in items:
+        if not isinstance(item.name, str) or not item.name.strip() or item.name in seen:
+            raise SkillParseError("Skill input names must be nonempty and unique")
+        if not isinstance(item.type, str) or not item.type.strip():
+            raise SkillParseError("Skill input types must be nonempty strings")
+        if not isinstance(item.description, str) or type(item.required) is not bool:
+            raise SkillParseError("Skill input description and required flag have invalid types")
+        seen.add(item.name)
+    return tuple(items)
+
+
 def _parse_inputs(raw: object) -> tuple[SkillInput, ...]:
     """Normalize the frontmatter ``inputs`` field into :class:`SkillInput` tuples."""
     if raw is None:
@@ -143,7 +156,7 @@ def _parse_inputs(raw: object) -> tuple[SkillInput, ...]:
                         required=val.get("required", True),
                     )
                 )
-        return tuple(items)
+        return _validated_inputs(items)
     if isinstance(raw, list):
         items = []
         for entry in raw:
@@ -158,7 +171,7 @@ def _parse_inputs(raw: object) -> tuple[SkillInput, ...]:
                         required=entry.get("required", True),
                     )
                 )
-        return tuple(items)
+        return _validated_inputs(items)
     return ()
 
 
@@ -267,7 +280,11 @@ class SkillLoader:
         description = str(fm.get("description") or "")
         trigger_raw = fm.get("trigger")
         trigger = str(trigger_raw) if trigger_raw else None
-        inputs = _parse_inputs(fm.get("inputs"))
+        try:
+            inputs = _parse_inputs(fm.get("inputs"))
+        except SkillParseError as exc:
+            logger.warning("Skipping %s: %s", path, exc)
+            return None
 
         # collect extra metadata we don't model in fields
         reserved = {"name", "description", "trigger", "inputs"}
