@@ -28,3 +28,10 @@ def test_windows_alternate_stream_is_not_a_source_file() -> None:
     from contribai.core.path_policy import is_invalid_repository_path
 
     assert is_invalid_repository_path("src/app.py:payload")
+
+
+def test_protected_metadata_cannot_be_hidden_by_case_or_leading_dot_slash() -> None:
+    from contribai.core.path_policy import is_protected_meta_path
+
+    assert is_protected_meta_path("./.GITHUB/CODEOWNERS")
+    assert is_protected_meta_path(r".github\SECURITY.md")
