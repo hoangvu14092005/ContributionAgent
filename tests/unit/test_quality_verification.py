@@ -33,3 +33,11 @@ def test_invalid_evidence_duration_cannot_enter_a_verification_receipt() -> None
             VerificationEvidence(
                 check="test", passed=True, status="VERIFIED", duration_sec=duration
             )
+
+
+def test_nonfinite_cost_cannot_influence_candidate_ranking() -> None:
+    import pytest
+
+    for cost in (float("nan"), float("inf"), -1):
+        with pytest.raises(ValueError):
+            _report(cost_usd=cost)

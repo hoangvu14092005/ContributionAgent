@@ -92,7 +92,7 @@ class VerificationReport:
             raise ValueError("minimality_score must be between 0 and 1")
         if self.tests_run < 0 or self.tests_failed < 0 or self.tests_failed > self.tests_run:
             raise ValueError("invalid test counters")
-        if self.cost_usd < 0:
+        if not math.isfinite(self.cost_usd) or self.cost_usd < 0:
             raise ValueError("cost_usd must be non-negative")
         object.__setattr__(self, "status", status)
         object.__setattr__(self, "evidence", tuple(self.evidence))
