@@ -155,10 +155,9 @@ async def github_webhook(request: Request):
             issue_title,
         )
 
-    elif event_type == "push":
-        if ref.endswith("/main") or ref.endswith("/master"):
-            trigger = True
-            logger.info("Push to default branch: %s", ref)
+    elif event_type == "push" and (ref.endswith("/main") or ref.endswith("/master")):
+        trigger = True
+        logger.info("Push to default branch: %s", ref)
 
     if trigger and _on_event_callback and repo_url:
         try:
