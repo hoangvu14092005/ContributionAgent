@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from enum import StrEnum
@@ -37,7 +38,7 @@ class VerificationEvidence:
     def __post_init__(self) -> None:
         if not self.check.strip():
             raise ValueError("verification evidence check is required")
-        if self.duration_sec < 0:
+        if not math.isfinite(self.duration_sec) or self.duration_sec < 0:
             raise ValueError("verification evidence duration must be non-negative")
         object.__setattr__(self, "output", _redact(self.output)[:8_000])
         object.__setattr__(self, "command", _redact(self.command)[:2_000])
@@ -89,9 +90,15 @@ class VerificationReport:
             raise ValueError("regression_safety_score must be between 0 and 1")
         if not 0.0 <= self.minimality_score <= 1.0:
             raise ValueError("minimality_score must be between 0 and 1")
-        if self.tests_run < 0 or self.tests_failed < 0 or self.tests_failed > self.tests_run:
+        if (
+            type(self.tests_run) is not int
+            or type(self.tests_failed) is not int
+            or self.tests_run < 0
+            or self.tests_failed < 0
+            or self.tests_failed > self.tests_run
+        ):
             raise ValueError("invalid test counters")
-        if self.cost_usd < 0:
+        if not math.isfinite(self.cost_usd) or self.cost_usd < 0:
             raise ValueError("cost_usd must be non-negative")
         object.__setattr__(self, "status", status)
         object.__setattr__(self, "evidence", tuple(self.evidence))

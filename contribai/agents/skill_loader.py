@@ -27,7 +27,7 @@ SKILL_SUBDIRS: tuple[str, ...] = ("agents", "workflows", "knowledge")
 
 # Markdown frontmatter delimiters.
 _FRONTMATTER_RE = re.compile(
-    r"^---\s*\n(.*?)\n---\s*\n(.*)$",
+    r"^---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|$)(.*)$",
     re.DOTALL,
 )
 
@@ -87,16 +87,21 @@ def _parse_frontmatter(text: str) -> tuple[dict, str]:
     Returns empty dict + full text if no frontmatter is present.
     Raises :class:`SkillParseError` on malformed YAML.
     """
+    text = text.removeprefix("\ufeff")
     match = _FRONTMATTER_RE.match(text)
     if not match:
         return {}, text
     fm_raw, body = match.group(1), match.group(2)
     try:
-        data = yaml.safe_load(fm_raw) or {}
+        data = yaml.safe_load(fm_raw)
+        if data is None:
+            data = {}
     except yaml.YAMLError as exc:
         raise SkillParseError(f"Invalid YAML frontmatter: {exc}") from exc
     if not isinstance(data, dict):
         raise SkillParseError(f"Frontmatter must be a mapping, got {type(data).__name__}")
+    if any(not isinstance(key, str) for key in data):
+        raise SkillParseError("Frontmatter keys must be strings")
     return data, body
 
 
@@ -119,6 +124,19 @@ def _category_from_path(path: Path, agents_dir: Path) -> str | None:
     return None
 
 
+def _validated_inputs(items: list[SkillInput]) -> tuple[SkillInput, ...]:
+    seen: set[str] = set()
+    for item in items:
+        if not isinstance(item.name, str) or not item.name.strip() or item.name in seen:
+            raise SkillParseError("Skill input names must be nonempty and unique")
+        if not isinstance(item.type, str) or not item.type.strip():
+            raise SkillParseError("Skill input types must be nonempty strings")
+        if not isinstance(item.description, str) or type(item.required) is not bool:
+            raise SkillParseError("Skill input description and required flag have invalid types")
+        seen.add(item.name)
+    return tuple(items)
+
+
 def _parse_inputs(raw: object) -> tuple[SkillInput, ...]:
     """Normalize the frontmatter ``inputs`` field into :class:`SkillInput` tuples."""
     if raw is None:
@@ -138,7 +156,7 @@ def _parse_inputs(raw: object) -> tuple[SkillInput, ...]:
                         required=val.get("required", True),
                     )
                 )
-        return tuple(items)
+        return _validated_inputs(items)
     if isinstance(raw, list):
         items = []
         for entry in raw:
@@ -153,7 +171,7 @@ def _parse_inputs(raw: object) -> tuple[SkillInput, ...]:
                         required=entry.get("required", True),
                     )
                 )
-        return tuple(items)
+        return _validated_inputs(items)
     return ()
 
 
@@ -200,24 +218,24 @@ class SkillLoader:
         """Find a skill whose trigger matches (case-insensitive, with or without leading ``/``)."""
         if not trigger:
             return None
-        needle = trigger.lstrip("/").lower()
+        needle = trigger.strip().lstrip("/").casefold()
         for skill in self.list_all():
             if not skill.trigger:
                 continue
-            if skill.trigger.lstrip("/").lower() == needle:
+            if skill.trigger.strip().lstrip("/").casefold() == needle:
                 return skill
         return None
 
     def find_by_name(self, name: str) -> Skill | None:
         """Find a skill by its file stem."""
         for skill in self.list_all():
-            if skill.file_path.stem == name:
+            if skill.file_path.stem == name or skill.name == name:
                 return skill
         return None
 
     def search(self, query: str) -> list[Skill]:
         """Keyword search across name, description, and trigger."""
-        q = query.lower().strip()
+        q = query.casefold().strip()
         if not q:
             return self.list_all()
         results: list[Skill] = []
@@ -229,7 +247,7 @@ class SkillLoader:
                     skill.trigger or "",
                     skill.body[:500],
                 ]
-            ).lower()
+            ).casefold()
             if q in haystack:
                 results.append(skill)
         return results
@@ -244,7 +262,7 @@ class SkillLoader:
     def _parse_file(self, path: Path) -> Skill | None:
         try:
             text = path.read_text(encoding="utf-8")
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             logger.warning("Cannot read %s: %s", path, exc)
             return None
 
@@ -262,7 +280,11 @@ class SkillLoader:
         description = str(fm.get("description") or "")
         trigger_raw = fm.get("trigger")
         trigger = str(trigger_raw) if trigger_raw else None
-        inputs = _parse_inputs(fm.get("inputs"))
+        try:
+            inputs = _parse_inputs(fm.get("inputs"))
+        except SkillParseError as exc:
+            logger.warning("Skipping %s: %s", path, exc)
+            return None
 
         # collect extra metadata we don't model in fields
         reserved = {"name", "description", "trigger", "inputs"}

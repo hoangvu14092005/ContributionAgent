@@ -33,8 +33,14 @@ def normalize_repository_path(path: str) -> str:
 
 def is_invalid_repository_path(path: str) -> bool:
     """Return whether a path is absolute, empty, NUL-containing, or traverses upward."""
+    if not isinstance(path, str):
+        return True
+    if any(ord(c) < 32 or ord(c) == 127 for c in path):
+        return True
     normalized = normalize_repository_path(path)
-    if not normalized or "\x00" in normalized:
+    if not normalized or "\x00" in normalized or (len(normalized) > 1 and normalized[1] == ":"):
+        return True
+    if ":" in normalized:
         return True
     pure_path = PurePosixPath(normalized)
     return pure_path.is_absolute() or ".." in pure_path.parts

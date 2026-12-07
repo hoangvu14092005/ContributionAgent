@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ class Event:
     data: dict[str, Any] = field(default_factory=dict)
     source: str = ""
     timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
-    event_id: str = field(default_factory=lambda: datetime.now(UTC).strftime("%Y%m%d%H%M%S%f"))
+    event_id: str = field(default_factory=lambda: uuid4().hex)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize event to dict."""
@@ -105,6 +106,8 @@ class EventBus:
         self._subscribers: dict[EventType, list[EventHandler]] = defaultdict(list)
         self._global_subscribers: list[EventHandler] = []
         self._history: list[Event] = []
+        if type(max_history) is not int or max_history < 0:
+            raise ValueError("max_history must be a nonnegative integer")
         self._max_history = max_history
 
     def subscribe(self, event_type: EventType, handler: EventHandler) -> None:
@@ -132,7 +135,9 @@ class EventBus:
         """
         # Store in history
         self._history.append(event)
-        if len(self._history) > self._max_history:
+        if self._max_history == 0:
+            self._history.clear()
+        elif len(self._history) > self._max_history:
             self._history = self._history[-self._max_history :]
 
         # Notify specific subscribers
@@ -157,6 +162,10 @@ class EventBus:
         Returns:
             List of events, newest first.
         """
+        if type(limit) is not int or limit < 0:
+            raise ValueError("history limit must be a nonnegative integer")
+        if limit == 0:
+            return []
         events = self._history
         if event_type is not None:
             events = [e for e in events if e.type == event_type]

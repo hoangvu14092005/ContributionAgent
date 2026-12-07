@@ -53,6 +53,8 @@ class ToolRegistry:
 
     def register(self, tool: Tool) -> None:
         """Register a tool."""
+        if not isinstance(tool.name, str) or not tool.name.strip():
+            raise ValueError("Tool name must be nonempty")
         self._tools[tool.name] = tool
         logger.info("Registered tool: %s — %s", tool.name, tool.description)
 
@@ -74,7 +76,10 @@ class ToolRegistry:
         if not tool:
             return ToolResult(success=False, error=f"Tool not found: {name}")
         try:
-            return await tool.execute(**kwargs)
+            result = await tool.execute(**kwargs)
+            if not isinstance(result, ToolResult):
+                return ToolResult(success=False, error="Tool returned an invalid result")
+            return result
         except Exception as e:
             logger.error("Tool %s failed: %s", name, e)
             return ToolResult(success=False, error=str(e))
@@ -104,6 +109,8 @@ class GitHubTool:
                 content = await self._client.get_file_content(
                     kwargs["owner"], kwargs["repo"], kwargs["path"]
                 )
+                if content is None:
+                    return ToolResult(success=False, error="File not found")
                 return ToolResult(success=True, data=content)
             elif action == "create_pr":
                 return ToolResult(
@@ -140,7 +147,7 @@ class LLMTool:
         try:
             prompt = kwargs.get("prompt", "")
             system = kwargs.get("system")
-            response = await self._provider.complete(prompt, system_prompt=system)
+            response = await self._provider.complete(prompt, system=system)
             return ToolResult(success=True, data=response)
         except Exception as e:
             return ToolResult(success=False, error=str(e))

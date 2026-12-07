@@ -25,6 +25,8 @@ class ContextCompressor:
     """
 
     def __init__(self, max_context_tokens: int = 30_000):
+        if type(max_context_tokens) is not int or max_context_tokens < 0:
+            raise ValueError("Context budget must be a nonnegative integer")
         self._max_tokens = max_context_tokens
         self._max_chars = max_context_tokens * CHARS_PER_TOKEN
 
@@ -43,6 +45,8 @@ class ContextCompressor:
         Returns:
             Compressed mapping with same keys, shorter values.
         """
+        if type(max_per_file_tokens) is not int or max_per_file_tokens < 0:
+            raise ValueError("Per-file budget must be a nonnegative integer")
         max_per_file_chars = max_per_file_tokens * CHARS_PER_TOKEN
         total_budget = self._max_chars
         compressed: dict[str, str] = {}
@@ -85,7 +89,9 @@ class ContextCompressor:
         Returns:
             Compressed text.
         """
-        limit_chars = (max_tokens or self._max_tokens) * CHARS_PER_TOKEN
+        if max_tokens is not None and (type(max_tokens) is not int or max_tokens < 0):
+            raise ValueError("Text budget must be a nonnegative integer")
+        limit_chars = (self._max_tokens if max_tokens is None else max_tokens) * CHARS_PER_TOKEN
         if len(text) <= limit_chars:
             return text
         return self._truncate_middle(text, limit_chars)
@@ -103,7 +109,7 @@ class ContextCompressor:
         Returns:
             Skeleton of the source file.
         """
-        if language in ("python", "py"):
+        if language.casefold() in ("python", "py"):
             return self._extract_python_signatures(content)
         # Fallback: keep first 50 and last 20 lines
         lines = content.splitlines()
@@ -147,7 +153,7 @@ class ContextCompressor:
             return text[:max_chars]
         omitted = len(text) - head_size - tail_size
         marker = f"\n\n... ({omitted} chars / ~{omitted // CHARS_PER_TOKEN} tokens omitted) ...\n\n"
-        return text[:head_size] + marker + text[-tail_size:]
+        return text[:head_size] + marker + (text[-tail_size:] if tail_size else "")
 
     @staticmethod
     def _extract_python_signatures(content: str) -> str:
@@ -248,17 +254,26 @@ class ContextCompressor:
                 "important_discoveries": "",
                 "context_to_preserve": "",
             }
+            current = None
+            labels = {
+                "TASK_OVERVIEW:": "task_overview",
+                "CURRENT_STATE:": "current_state",
+                "IMPORTANT_DISCOVERIES:": "important_discoveries",
+                "CONTEXT_TO_PRESERVE:": "context_to_preserve",
+            }
             for line in response.strip().splitlines():
-                line_lower = line.strip()
-                if line_lower.startswith("TASK_OVERVIEW:"):
-                    sections["task_overview"] = line_lower[14:].strip()
-                elif line_lower.startswith("CURRENT_STATE:"):
-                    sections["current_state"] = line_lower[14:].strip()
-                elif line_lower.startswith("IMPORTANT_DISCOVERIES:"):
-                    sections["important_discoveries"] = line_lower[22:].strip()
-                elif line_lower.startswith("CONTEXT_TO_PRESERVE:"):
-                    sections["context_to_preserve"] = line_lower[20:].strip()
+                stripped = line.strip()
+                label = next((key for key in labels if stripped.startswith(key)), None)
+                if label:
+                    current = labels[label]
+                    sections[current] = stripped[len(label) :].strip()
+                elif current and stripped:
+                    sections[current] += ("\n" if sections[current] else "") + stripped
 
+            if not any(sections.values()):
+                return ContextCompressor(max_context_tokens=max_summary_tokens).compress_text(
+                    context
+                )
             summary = ContextCompressor.SUMMARY_TEMPLATE.format(**sections)
             logger.info(
                 "LLM compression: %d → %d chars (%.0f%% reduction)",
@@ -266,7 +281,7 @@ class ContextCompressor:
                 len(summary),
                 (1 - len(summary) / max(len(context), 1)) * 100,
             )
-            return summary
+            return ContextCompressor(max_context_tokens=max_summary_tokens).compress_text(summary)
 
         except Exception as e:
             logger.warning("LLM compression failed, falling back to truncation: %s", e)

@@ -53,6 +53,8 @@ class QualityScorer:
     """
 
     def __init__(self, min_score: float = 0.6):
+        if not 0 <= min_score <= 1:
+            raise ValueError("min_score must be between zero and one")
         self._min_score = min_score
 
     def evaluate(self, contribution: Contribution) -> QualityReport:
@@ -76,7 +78,7 @@ class QualityScorer:
         checks["file_coherence"] = self._check_file_coherence(contribution)
 
         total_score = sum(c.score for c in checks.values()) / len(checks)
-        passed = total_score >= self._min_score
+        passed = checks["has_changes"].passed and total_score >= self._min_score
 
         report = QualityReport(score=total_score, passed=passed, checks=checks)
         logger.info("Quality check: %s", report.summary)
@@ -84,7 +86,11 @@ class QualityScorer:
 
     def _check_has_changes(self, c: Contribution) -> CheckResult:
         """At least one meaningful file change."""
-        has = len(c.changes) > 0 and any(len(ch.new_content.strip()) > 0 for ch in c.changes)
+        has = any(
+            (ch.is_deleted and ch.original_content is not None)
+            or (ch.original_content != ch.new_content and bool(ch.new_content.strip()))
+            for ch in c.changes
+        )
         return CheckResult(
             name="has_changes",
             passed=has,
@@ -170,7 +176,7 @@ class QualityScorer:
 
     def _check_commit_message(self, c: Contribution) -> CheckResult:
         """Commit message follows conventional format."""
-        msg = c.commit_message
+        msg = c.commit_message.strip()
         if not msg:
             return CheckResult("commit_message", False, 0.0, "Empty commit message")
 
@@ -186,7 +192,7 @@ class QualityScorer:
 
     def _check_description(self, c: Contribution) -> CheckResult:
         """PR description is meaningful."""
-        desc = c.description
+        desc = c.description.strip()
         if not desc:
             return CheckResult("description", False, 0.0, "Empty description")
         if len(desc) < 20:

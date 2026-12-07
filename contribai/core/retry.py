@@ -11,6 +11,7 @@ import functools
 import hashlib
 import json
 import logging
+import math
 from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any
@@ -44,10 +45,24 @@ def async_retry(
         non_retryable_exceptions: Exception types that immediately raise.
     """
 
+    if type(max_retries) is not int or max_retries < 0:
+        raise ValueError("max_retries must be a nonnegative integer")
+
+    for name, value in (
+        ("base_delay", base_delay),
+        ("max_delay", max_delay),
+        ("backoff_factor", backoff_factor),
+    ):
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be finite and nonnegative")
+    if backoff_factor == 0:
+        raise ValueError("backoff_factor must be positive")
+
     def decorator(func: Callable):
         @functools.wraps(func)
         async def wrapper(*args, **kwargs):
             last_exception = None
+            next_delay = base_delay
             for attempt in range(max_retries + 1):
                 try:
                     return await func(*args, **kwargs)
@@ -58,11 +73,14 @@ def async_retry(
                     if attempt >= max_retries:
                         break
 
-                    delay = min(base_delay * (backoff_factor**attempt), max_delay)
+                    delay = min(next_delay, max_delay)
+                    next_delay *= backoff_factor
+                    if backoff_factor >= 1:
+                        next_delay = min(next_delay, max_delay)
                     # Add jitter (±25%)
                     import random
 
-                    delay *= 0.75 + random.random() * 0.5
+                    delay = min(delay * (0.75 + random.random() * 0.5), max_delay)
 
                     logger.warning(
                         "Retry %d/%d for %s after %.1fs: %s",
@@ -128,12 +146,14 @@ class LRUCache:
 
     def __init__(self, max_size: int = 100):
         self._cache: OrderedDict[str, Any] = OrderedDict()
+        if type(max_size) is not int or max_size < 0:
+            raise ValueError("max_size must be a nonnegative integer")
         self._max_size = max_size
         self._hits = 0
         self._misses = 0
 
     def _make_key(self, *args, **kwargs) -> str:
-        raw = json.dumps({"args": str(args), "kwargs": str(kwargs)}, sort_keys=True)
+        raw = json.dumps({"args": args, "kwargs": kwargs}, sort_keys=True, default=str)
         return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
     def get(self, key: str) -> Any | None:
@@ -145,6 +165,8 @@ class LRUCache:
         return None
 
     def put(self, key: str, value: Any):
+        if self._max_size == 0:
+            return
         if key in self._cache:
             self._cache.move_to_end(key)
         else:
